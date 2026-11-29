@@ -6,7 +6,6 @@ receives no executable/game inputs. Use with default outer permissions only.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,6 +13,7 @@ import signal
 import subprocess
 import tempfile
 import time
+import types
 
 
 def digest(path):
@@ -44,9 +44,10 @@ def main():
     helper_path = args.compiler_helper.resolve(strict=True)
     if digest(helper_path) != '46bcac9a21a5dc4b1c873edec7fb83a5d39ed8ca5af4f0cf8b6b53e1fcba12f2':
         raise ValueError('reviewed compiler helper identity changed')
-    spec = importlib.util.spec_from_file_location('trusted_original_compiler', helper_path)
-    helper = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(helper)
+    helper = types.ModuleType('trusted_original_compiler')
+    helper.__file__ = str(helper_path)
+    # Execute the exact pinned source, avoiding an unrelated cached .pyc file.
+    exec(compile(helper_path.read_bytes(), str(helper_path), 'exec'), helper.__dict__)
     status = None
     with tempfile.TemporaryDirectory(prefix='ambrosia-decomp-compiler-') as temporary:
         scratch = Path(temporary)

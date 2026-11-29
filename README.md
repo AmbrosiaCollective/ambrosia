@@ -47,3 +47,15 @@ python3 -I "$DECOMP/tools/compile_probe.py" \
 The helper is hash-pinned; changes require a fresh review. No runtime replacement
 is installed by this project. Recovered code stays private pending separate
 provenance/licensing and integration decisions.
+
+## Autonomous pipeline
+
+The reviewed-case controller and adapters are documented in
+[autonomous-pipeline.md](docs/autonomous-pipeline.md). It connects persistent
+Ghidra analysis, independent LLVM/Capstone checks, the isolated compiler and the
+existing differential harness. Unfamiliar discovered functions remain held.
+
+Construction and execution are separate. The tracked build-only hold and private
+execution configuration default to disabled. Readiness requires a complete
+synthetic integration pass and the separate fixed Ghidra profile's guards and
+omission controls. No timer or background campaign is created.

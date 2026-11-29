@@ -23,3 +23,11 @@ worktree and build/launch checkout belong to their existing workers.
 - Record actual original-versus-recovered comparisons separately from synthetic
   format tests. A finite corpus does not prove all-input equivalence, establish
   a function's original name/type, or verify integration with the game.
+- DECOMP-002's separate fixed Ghidra service uses RO toolkit/JDK/script/input,
+  Landlock execute allowlisting, network denial and documented resource bounds.
+  Its inspected interpreter cache adapter uses page-wise RW/RX transitions in
+  one fixed 16 MiB window; kernel WX denial stays active. Validate its guards,
+  writable-script omission and authored end-to-end fixture before readiness.
+  This does not change the compiler or original strict guest/test profiles.
+- The user requested construction before execution. Preserve both launch holds;
+  no retail analysis campaign, timer or background process starts during build.
