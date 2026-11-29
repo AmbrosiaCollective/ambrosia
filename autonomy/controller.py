@@ -1,5 +1,8 @@
 """Sequential, resumable reviewed-case pipeline. Unknown cases stay held."""
 import json
+import base64
+import hashlib
+import os
 from pathlib import Path
 import shutil
 import time
@@ -52,6 +55,26 @@ def stage_ok(receipt):
             'stage failed; evidence retained')
 
 
+def write_target_snapshot(result, target, directory):
+    require(result.get('independent_decoders_agree') is True
+            and result.get('reviewed_target_matches') is True
+            and result.get('game_code_executed') is False, 'static admission failed')
+    payload = base64.b64decode(result['code_base64'], validate=True)
+    require(len(payload) == target['size'] and 1 <= len(payload) <= 64,
+            'target snapshot length mismatch')
+    require(hashlib.sha256(payload).hexdigest() == target['code_sha256']
+            and result['input_sha256'] == target['input_sha256'], 'target snapshot fingerprint mismatch')
+    address = result['virtual_address']
+    require(type(address) is int and 0 <= address <= 2**64 - len(payload), 'invalid original virtual address')
+    path = Path(directory) / 'target.bin'
+    with path.open('xb') as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
+    path.chmod(0o600)
+    return path, address
+
+
 def execute_case(root, config, case, job, campaign, deadline, save):
     target = verify_case(case, config['input_sha256'])
     job['attempts'] += 1
@@ -63,13 +86,22 @@ def execute_case(root, config, case, job, campaign, deadline, save):
     job['state'] = 'queued'
     job['receipts'] = {}
     save()
+    bootstrap = Path(config['workspace']) / 'scripts/isolation_bootstrap.py'
+    capstone = Path(config['toolkit']) / '_runtime/python/capstone'
+    with strict_command(config['image'], review, bootstrap, '/review/autonomy/static_worker.py', capstone) as command:
+        receipt = run(command, directory, 'instruction-check', 60, deadline, 512 * 1024**2)
+    stage_ok(receipt)
+    result = last_json(directory / receipt['stdout'])
+    snapshot, address = write_target_snapshot(result, target, directory)
+    transition(job, 'queued', 'checked', receipt)
+    save()
     output = directory / 'ghidra'
-    cache = campaign / 'ghidra-cache'
+    cache = campaign / 'ghidra-cache' / job['id']
     if (cache / 'projects/Recovery.gpr').exists() and not (cache / 'import.json').exists():
         preserved = campaign / ('unfinished-ghidra-cache-' + str(len(list(campaign.glob('unfinished-ghidra-cache-*'))) + 1))
         cache.rename(preserved)
-    with ghidra_command(root, config['toolkit'], config['image'], output, cache,
-                        target['rva'], target['size'], bridge=config['_bridge'], large_files=True) as command:
+    with ghidra_command(root, config['toolkit'], snapshot, output, cache,
+                        0, target['size'], bridge=config['_bridge'], large_files=True, raw_base=address) as command:
         receipt = run(command, directory, 'ghidra', config['budgets']['ghidra_seconds'], deadline,
                       fd_limit=512, file_limit=256 * 1024**2)
     stage_ok(receipt)
@@ -78,17 +110,8 @@ def execute_case(root, config, case, job, campaign, deadline, save):
             and decompiled['game_code_executed'] is False and decompiled.get('no_wx_maps') is True,
             'Ghidra did not finish the reviewed target')
     regular(output / 'decompiled.c', 65536)
-    atomic_json(cache / 'import.json', {'input_sha256': config['input_sha256']})
-    transition(job, 'queued', 'decompiled', receipt)
-    save()
-    bootstrap = Path(config['workspace']) / 'scripts/isolation_bootstrap.py'
-    capstone = Path(config['toolkit']) / '_runtime/python/capstone'
-    with strict_command(config['image'], review, bootstrap, '/review/autonomy/static_worker.py', capstone) as command:
-        receipt = run(command, directory, 'instruction-check', 60, deadline, 512 * 1024**2)
-    stage_ok(receipt)
-    result = last_json(directory / receipt['stdout'])
-    require(result['independent_decoders_agree'] and result['reviewed_target_matches'], 'static admission failed')
-    transition(job, 'decompiled', 'checked', receipt)
+    atomic_json(cache / 'import.json', {'input_sha256': sha256(snapshot)})
+    transition(job, 'checked', 'decompiled', receipt)
     save()
     helper = Path(config['workspace']) / 'scripts/build_native_isolated.py'
     command = ['/usr/bin/python3', '-I', '-B', str(Path(root) / 'tools/compile_probe.py'),
@@ -101,7 +124,7 @@ def execute_case(root, config, case, job, campaign, deadline, save):
             and all(step['returncode'] == 0 for step in build['results']), 'compiler gate failed')
     require(build['source_sha256'] == case['source_sha256'], 'compiled source differs from review')
     require(sha256(private / 'build-final/probe.so') == build['artifact_sha256'], 'ELF identity changed')
-    transition(job, 'checked', 'compiled', receipt)
+    transition(job, 'decompiled', 'compiled', receipt)
     save()
     verify_case(case, config['input_sha256'])
     require(sha256(config['image']) == config['input_sha256'], 'image changed before execution')

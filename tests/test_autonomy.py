@@ -1,6 +1,8 @@
 """Synthetic controller gates and negative controls; launches no analysis tools."""
 import json
 import io
+import base64
+import hashlib
 from pathlib import Path
 import sys
 import tempfile
@@ -10,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from autonomy.configuration import verify_case
-from autonomy.controller import execute, stage_ok
+from autonomy.controller import execute, stage_ok, write_target_snapshot
 from autonomy.processes import exclusive
 from autonomy.records import (atomic_json, code_digest, identifier, public_summary,
                                read_json, Refused, sha256, transition)
@@ -61,16 +63,16 @@ class ControllerTests(unittest.TestCase):
             with self.subTest(receipt=receipt):
                 job = {'state': 'queued'}
                 with self.assertRaises(Refused):
-                    transition(job, 'queued', 'decompiled', receipt)
+                    transition(job, 'queued', 'checked', receipt)
                 self.assertEqual(job['state'], 'queued')
 
     def test_valid_stage_requires_exact_previous_state(self):
         job = {'state': 'queued'}
         receipt = {'returncode': 0, 'timed_out': False}
-        transition(job, 'queued', 'decompiled', receipt)
-        self.assertEqual(job['receipts']['decompiled'], receipt)
+        transition(job, 'queued', 'checked', receipt)
+        self.assertEqual(job['receipts']['checked'], receipt)
         with self.assertRaises(Refused):
-            transition(job, 'queued', 'decompiled', receipt)
+            transition(job, 'queued', 'checked', receipt)
 
     def test_watchdog_failure_not_success(self):
         with self.assertRaises(Refused):
@@ -154,6 +156,26 @@ class ControllerTests(unittest.TestCase):
         with patch.object(sys, 'argv', arguments), patch('autodecomp.execute', return_value={'states': {'held': 1}}), \
                 patch('sys.stdout', new_callable=io.StringIO):
             self.assertEqual(autodecomp.main(), 0)
+
+    def test_changed_snapshot_rejected_before_write(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = {'independent_decoders_agree': True, 'reviewed_target_matches': True,
+                      'game_code_executed': False, 'code_base64': base64.b64encode(b'bad').decode(),
+                      'input_sha256': 'input', 'virtual_address': 4096}
+            target = {'size': 3, 'code_sha256': hashlib.sha256(b'yes').hexdigest(), 'input_sha256': 'input'}
+            with self.assertRaises(Refused):
+                write_target_snapshot(result, target, temporary)
+            self.assertFalse((Path(temporary) / 'target.bin').exists())
+
+    def test_snapshot_preserves_bytes_and_original_address(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = {'independent_decoders_agree': True, 'reviewed_target_matches': True,
+                      'game_code_executed': False, 'code_base64': base64.b64encode(b'yes').decode(),
+                      'input_sha256': 'input', 'virtual_address': 4096}
+            target = {'size': 3, 'code_sha256': hashlib.sha256(b'yes').hexdigest(), 'input_sha256': 'input'}
+            path, address = write_target_snapshot(result, target, temporary)
+            self.assertEqual(path.read_bytes(), b'yes')
+            self.assertEqual(address, 4096)
 
 
 if __name__ == '__main__':

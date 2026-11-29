@@ -1,5 +1,6 @@
 """Independent instruction-boundary check inside the strict, threadless profile."""
 import hashlib
+import base64
 import json
 from pathlib import Path
 import sys
@@ -41,7 +42,9 @@ def main():
         if not capstone or capstone[-1].mnemonic != 'ret':
             raise RuntimeError('target is not return terminated')
         print(json.dumps({'independent_decoders_agree': True, 'reviewed_target_matches': True,
-                          'instruction_count': len(capstone), 'game_code_executed': False}))
+                          'instruction_count': len(capstone), 'game_code_executed': False,
+                          'code_base64': base64.b64encode(code).decode('ascii'),
+                          'virtual_address': address, 'input_sha256': manifest['input_sha256']}))
     finally:
         decoder.close()
         image.data.close()

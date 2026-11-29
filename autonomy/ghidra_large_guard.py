@@ -272,10 +272,16 @@ def main():
     if sys.argv[1:] == ['--self-check']:
         return
     diagnostic_launch = sys.argv[1:] == ['--exec-check']
+    raw_base = None
     if not diagnostic_launch:
-        require(len(sys.argv) == 4 and sys.argv[3] in ('process', 'import'), 'expected bounded target and cache mode')
+        require(len(sys.argv) in (4, 5) and sys.argv[3] in ('process', 'import'), 'expected bounded target and cache mode')
         rva, size = int(sys.argv[1]), int(sys.argv[2])
         require(0 <= rva < 2**32 and 1 <= size <= 4096, 'invalid bounded target')
+        if len(sys.argv) == 5:
+            raw_base = int(sys.argv[4])
+            require(rva == 0 and 1 <= size <= 64 and 0 <= raw_base <= 2**64 - size,
+                    'raw target exceeds reviewed domain')
+            require(Path('/input/sample.exe').stat().st_size == size, 'raw target size changed')
     args = ['/jdk/bin/java', '-Xint', '-Xms64M', '-Xmx2G', '-Xshare:off',
         '-XX:ReservedCodeCacheSize=8m', '-XX:InitialCodeCacheSize=8m', '-XX:-SegmentedCodeCache',
         '-XX:-UseLargePages',
@@ -298,8 +304,12 @@ def main():
         *(['-process', 'sample.exe'] if sys.argv[3] == 'process' else ['-import', '/input/sample.exe']),
         '-noanalysis', '-max-cpu', '2',
         '-scriptPath', '/scripts', '-postScript', 'SafeDecompile.java', '/output', str(rva), str(size),
+        *([str(raw_base)] if raw_base is not None else []),
         '-analysisTimeoutPerFile', '60', '-log', '/output/ghidra.log',
         '-scriptlog', '/output/script.log']
+        if raw_base is not None and sys.argv[3] == 'import':
+            args += ['-loader', 'BinaryLoader', '-processor', 'x86:LE:64:default',
+                     '-cspec', 'windows', '-loader-baseAddr', hex(raw_base)]
     environment = dict(os.environ)
     environment['LD_PRELOAD'] = '/wxbridge.so'
     argv = (ctypes.c_char_p * (len(args) + 1))(*[value.encode() for value in args], None)

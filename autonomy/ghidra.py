@@ -8,7 +8,7 @@ from autonomy.records import require, regular, read_json, sha256
 
 @contextmanager
 def command(root, toolkit, image, output, cache, rva, size, self_check=False, omission=False, bridge=None,
-            exec_check=False, large_files=False):
+            exec_check=False, large_files=False, raw_base=None):
     toolkit = Path(toolkit)
     applications = sorted((toolkit / 'ghidra/app').glob('ghidra_*_PUBLIC'))
     runtimes = sorted((toolkit / '_runtime/java').glob('jdk-*'))
@@ -56,4 +56,8 @@ def command(root, toolkit, image, output, cache, rva, size, self_check=False, om
             args += ['--exec-check']
         else:
             args += [str(rva), str(size), 'process' if existing.exists() else 'import']
+            if raw_base is not None:
+                require(large_files and type(raw_base) is int and 0 <= raw_base <= 2**64 - size,
+                        'invalid bounded raw target base')
+                args.append(str(raw_base))
         yield args

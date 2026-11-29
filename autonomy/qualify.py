@@ -115,9 +115,11 @@ def main():
     resumed = execute(project, private / 'config.json', private / 'ready.json', True, resume=True)
     require(resumed['states'] == summary['states'], 'completed/held jobs changed during resume')
     # Reusing the persistent project exercises -process, not another import.
-    cache = private / 'campaign/ghidra-cache'
-    with ghidra_command(ROOT, args.toolkit, image, destination / 'persistent-reuse', cache,
-                        target['rva'], target['size'], bridge=bridge, large_files=True) as command:
+    cache = private / 'campaign/ghidra-cache/authored-zero'
+    snapshot = private / 'campaign/authored-zero/attempt-1/target.bin'
+    with ghidra_command(ROOT, args.toolkit, snapshot, destination / 'persistent-reuse', cache,
+                        0, target['size'], bridge=bridge, large_files=True,
+                        raw_base=0x140000000 + target['rva']) as command:
         successful(run(command, destination, 'persistent-reuse', 180, fd_limit=512, file_limit=256 * 1024**2))
     require(code_digest(ROOT) == source_digest, 'pipeline source changed during qualification')
     readiness = {'schema': 1, 'passed': True, 'code_sha256': source_digest,

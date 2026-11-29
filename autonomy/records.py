@@ -85,7 +85,7 @@ def public_summary(jobs):
             'automatic_runtime_installation': False, 'publication_performed': False}
 
 
-STEPS = ('queued', 'decompiled', 'checked', 'compiled', 'validated')
+STEPS = ('queued', 'checked', 'decompiled', 'compiled', 'validated')
 
 
 def transition(job, expected, following, receipt):

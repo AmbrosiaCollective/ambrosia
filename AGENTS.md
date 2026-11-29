@@ -37,3 +37,8 @@ worktree and build/launch checkout belong to their existing workers.
   256 MiB; all 32 controls and other limits remain. The isolated parent admits
   this bound only for that fixed service. Compiler and strict guest limits stay
   unchanged. Full synthetic qualification precedes its use.
+- Reviewed-target analysis now sends Ghidra only a private at-most-64-byte
+  snapshot after original-image and independent decoder checks. Preserve exact
+  byte/address provenance; never commit snapshots or claim whole-image caller
+  coverage from them. The native differential harness always rechecks and reads
+  the original executable. No CPU budget increase is implied by this change.

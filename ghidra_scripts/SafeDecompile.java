@@ -27,7 +27,7 @@ public class SafeDecompile extends GhidraScript {
     public void run() throws Exception {
         checkMemoryProtections();
         String[] arguments = getScriptArgs();
-        if (arguments.length != 3) {
+        if (arguments.length != 3 && arguments.length != 4) {
             throw new IllegalArgumentException("Expected output directory, RVA and size");
         }
         Path output = Path.of(arguments[0]);
@@ -37,6 +37,10 @@ public class SafeDecompile extends GhidraScript {
             throw new IllegalArgumentException("Target exceeds bounded domain");
         }
         Address start = currentProgram.getImageBase().add(rva);
+        if (arguments.length == 4) {
+            start = currentProgram.getAddressFactory().getDefaultAddressSpace()
+                    .getAddress(Long.parseUnsignedLong(arguments[3]));
+        }
         Address end = start.add(size - 1);
         if (!currentProgram.getMemory().contains(start, end)) {
             throw new IllegalStateException("Target is outside mapped input");

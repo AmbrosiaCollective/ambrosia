@@ -11,11 +11,16 @@ record disables launch. The private execution configuration is also disabled.
 2. Run the existing bounded PE/unwind inventory inside the strict profile with
    a single read-only input file. Newly found candidates without a reviewed
    execution contract enter the private held queue.
-3. Import the input once into a persistent private Ghidra project. Analyze and
-   decompile only the bounded reviewed target, then reuse that project on later
-   passes. Preserve pseudocode, partial cross-references and raw logs privately.
-4. Independently compare LLVM and Capstone instruction boundaries/mnemonics,
-   and check the exact reviewed instructions, fingerprint and return boundary.
+3. Independently compare LLVM and Capstone instruction boundaries/mnemonics
+   against the original read-only executable. Check the reviewed instructions,
+   full input fingerprint, function range and return boundary. Export at most
+   64 verified target bytes and their original virtual address into a private
+   snapshot; verify its length and hash again before writing it.
+4. Import only that snapshot into a persistent per-case Ghidra project with the
+   fixed x86-64 Windows compiler specification and original address. Decompile
+   the bounded target, then reuse that project on later passes. Pseudocode,
+   references and raw logs stay private. Snapshot references do not establish
+   whole-program callers. Original-code tests still read the original EXE.
 5. Compile only the reviewed two-file C++ recovery and ABI bridge through the
    existing compiler profile. Ghidra pseudocode is evidence, never automatically
    compiled as trusted code. Check compiler status and source/artifact hashes.
@@ -81,6 +86,13 @@ uses this validated 256 MiB file profile; the parent admits the same bound for
 this service only. Its 32 checks and every other limit are identical. The
 original 64 MiB guard remains unchanged and available. Compiler/guest file caps
 and the 16 MiB sampled stdout/stderr watchdog are unchanged.
+
+The full-image retry then hit the original CPU budget during import. Rather
+than expanding CPU limits, the normal reviewed-target path now supplies the
+verified at-most-64-byte snapshot to Ghidra. Its address and bytes come from
+independent checks of the original executable, preserving provenance while
+avoiding whole-image import work for this bounded domain. All snapshots are
+game-derived private data and remain excluded from Git.
 
 The guard checks hiding, immutable mounts, environment, namespace, resource
 limits, network denial, execute allowlisting, WX denial, dropped capabilities
