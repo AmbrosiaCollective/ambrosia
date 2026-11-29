@@ -1,0 +1,49 @@
+# Ambrosia decompilation
+
+A separate local track for recovering bounded CPU behavior and validating it
+against the original code. The native-menu worker continues in its own checkout.
+
+The first milestone recovers one call-free 32-byte block-swap routine into C++.
+Its name is provisional. The original leaf and compiled recovery agree in 25,350
+memory comparisons; a deliberately wrong-width control produces mismatches.
+See [the milestone report](reports/DECOMP-001.md) for scope and limitations.
+
+Tracked tools use the Python standard library and the installed LLVM18 C API.
+No dependencies were downloaded. The PE inventory lists unwind-described ranges;
+it deliberately does not claim a complete function census or a decompilation
+percentage. Unwind-less leaf functions, shared tails and inlined code need
+additional analysis.
+
+Run synthetic checks through the enclosing workspace's existing strict launcher:
+
+```sh
+python3 -I "$WORKSPACE/scripts/run_isolated.py" \
+  --source "$DECOMP" --evidence "$DECOMP/work/private" \
+  --label synthetic-check -- /src/tests/test_inventory.py
+```
+
+Static inventory uses a read-only input mount and a read-only tool mount. Its
+per-function output is private; redirect the launcher's display to `work/` too:
+
+```sh
+python3 -I "$WORKSPACE/scripts/run_isolated.py" \
+  --source "$INPUT_DIRECTORY" --review "$DECOMP/tools" \
+  --evidence "$DECOMP/work/private" --label inventory-check \
+  -- /review/inventory.py /src/INPUT.exe "$EXPECTED_SHA256" \
+  > "$DECOMP/work/private/inventory-display.log"
+```
+
+The private manifest, recovered source and validation harness live under ignored
+`work/private/`. They are intentionally excluded from Git. A compiler invocation
+for the inspected two-file probe uses:
+
+```sh
+python3 -I "$DECOMP/tools/compile_probe.py" \
+  --source "$DECOMP/work/private/recovery-source" \
+  --output "$DECOMP/work/private/NEW_BUILD_DIRECTORY" \
+  --compiler-helper "$WORKSPACE/scripts/build_native_isolated.py"
+```
+
+The helper is hash-pinned; changes require a fresh review. No runtime replacement
+is installed by this project. Recovered code stays private pending separate
+provenance/licensing and integration decisions.
