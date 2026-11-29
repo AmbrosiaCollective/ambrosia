@@ -75,6 +75,13 @@ uses a 30..300-second stage wall and sampled 8 GiB process-tree RSS watchdog.
 RSS is not a hard cap; watchdog observations can overshoot. The controller
 limits campaigns to eight reviewed jobs and 30 minutes of foreground wall time.
 
+DECOMP-003 adds the separate `ghidra_large_guard.py` after the first real
+executable import failed at the 64 MiB individual-file limit. The controller now
+uses this validated 256 MiB file profile; the parent admits the same bound for
+this service only. Its 32 checks and every other limit are identical. The
+original 64 MiB guard remains unchanged and available. Compiler/guest file caps
+and the 16 MiB sampled stdout/stderr watchdog are unchanged.
+
 The guard checks hiding, immutable mounts, environment, namespace, resource
 limits, network denial, execute allowlisting, WX denial, dropped capabilities
 and private output before Java. A writable-script omission must fail before API

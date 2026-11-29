@@ -69,8 +69,9 @@ def execute_case(root, config, case, job, campaign, deadline, save):
         preserved = campaign / ('unfinished-ghidra-cache-' + str(len(list(campaign.glob('unfinished-ghidra-cache-*'))) + 1))
         cache.rename(preserved)
     with ghidra_command(root, config['toolkit'], config['image'], output, cache,
-                        target['rva'], target['size'], bridge=config['_bridge']) as command:
-        receipt = run(command, directory, 'ghidra', config['budgets']['ghidra_seconds'], deadline, fd_limit=512)
+                        target['rva'], target['size'], bridge=config['_bridge'], large_files=True) as command:
+        receipt = run(command, directory, 'ghidra', config['budgets']['ghidra_seconds'], deadline,
+                      fd_limit=512, file_limit=256 * 1024**2)
     stage_ok(receipt)
     decompiled = read_json(output / 'decompile.json')
     require(decompiled['completed'] is True and decompiled['function_bytes'] == target['size']

@@ -49,14 +49,16 @@ def tree_usage(pid):
     return resident, len(seen)
 
 
-def child_limits(file_descriptors=128):
+def child_limits(file_descriptors=128, single_file=64 * 1024**2):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_NOFILE, (file_descriptors, file_descriptors))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (64 * 1024 * 1024,) * 2)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (single_file, single_file))
 
 
-def run(command, directory, label, wall, deadline=None, rss_limit=8 * 1024**3, fd_limit=128):
+def run(command, directory, label, wall, deadline=None, rss_limit=8 * 1024**3, fd_limit=128,
+        file_limit=64 * 1024**2):
     require(fd_limit in (128, 512), 'unsupported descriptor budget')
+    require(file_limit in (64 * 1024**2, 256 * 1024**2), 'unsupported file budget')
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     stdout_path = directory / (label + '.stdout.log')
@@ -72,7 +74,7 @@ def run(command, directory, label, wall, deadline=None, rss_limit=8 * 1024**3, f
     with stdout_path.open('xb') as stdout, stderr_path.open('xb') as stderr:
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
             env={'PATH': '/usr/bin', 'LANG': 'C.UTF-8'}, close_fds=True,
-            start_new_session=True, preexec_fn=partial(child_limits, fd_limit))
+            start_new_session=True, preexec_fn=partial(child_limits, fd_limit, file_limit))
         try:
             while process.poll() is None:
                 resident, tasks = tree_usage(process.pid)

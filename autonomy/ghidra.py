@@ -7,7 +7,8 @@ from autonomy.records import require, regular, read_json, sha256
 
 
 @contextmanager
-def command(root, toolkit, image, output, cache, rva, size, self_check=False, omission=False, bridge=None, exec_check=False):
+def command(root, toolkit, image, output, cache, rva, size, self_check=False, omission=False, bridge=None,
+            exec_check=False, large_files=False):
     toolkit = Path(toolkit)
     applications = sorted((toolkit / 'ghidra/app').glob('ghidra_*_PUBLIC'))
     runtimes = sorted((toolkit / '_runtime/java').glob('jdk-*'))
@@ -36,7 +37,7 @@ def command(root, toolkit, image, output, cache, rva, size, self_check=False, om
             '--ro-bind', str(image), '/input/sample.exe',
             '--ro-bind', str(applications[0]), '/ghidra',
             '--ro-bind', str(runtimes[0]), '/jdk',
-            '--ro-bind', str(Path(root) / 'autonomy/ghidra_guard.py'), '/guard.py',
+            '--ro-bind', str(Path(root) / 'autonomy' / ('ghidra_large_guard.py' if large_files else 'ghidra_guard.py')), '/guard.py',
             '--ro-bind', str(bridge), '/wxbridge.so',
             '--bind' if omission else '--ro-bind', str(Path(root) / 'ghidra_scripts'), '/scripts',
             '--bind', str(output), '/output', '--bind', str(cache), '/state', '--clearenv']

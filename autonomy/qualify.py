@@ -27,6 +27,9 @@ def main():
     parser.add_argument('--toolchain', type=Path, required=True)
     parser.add_argument('--label', required=True)
     args = parser.parse_args()
+    args.workspace = args.workspace.resolve(strict=True)
+    args.toolkit = args.toolkit.resolve(strict=True)
+    args.toolchain = args.toolchain.resolve(strict=True)
     destination = ROOT / 'work/private/autonomy' / args.label
     require(not destination.exists(), 'qualification evidence must be preserved')
     destination.mkdir(parents=True, mode=0o700)
@@ -67,8 +70,8 @@ def main():
     for label, omit, expected in (('ghidra-guard', False, 0), ('ghidra-guard-omission', True, 1)):
         with ghidra_command(ROOT, args.toolkit, image, destination / label,
                 destination / (label + '-cache'), target['rva'], target['size'],
-                self_check=True, omission=omit, bridge=bridge) as command:
-            receipt = run(command, destination, label, 30, fd_limit=512)
+                self_check=True, omission=omit, bridge=bridge, large_files=True) as command:
+            receipt = run(command, destination, label, 30, fd_limit=512, file_limit=256 * 1024**2)
         if expected == 0:
             successful(receipt)
             checks = last_json(destination / receipt['stdout']).get('ghidra_guards', {})
@@ -77,8 +80,8 @@ def main():
             require(receipt['returncode'] != 0, 'writable-script omission did not fail')
     with ghidra_command(ROOT, args.toolkit, image, destination / 'native-launch',
             destination / 'native-launch-cache', target['rva'], target['size'],
-            exec_check=True, bridge=bridge) as command:
-        successful(run(command, destination, 'native-launch', 60, fd_limit=512))
+            exec_check=True, bridge=bridge, large_files=True) as command:
+        successful(run(command, destination, 'native-launch', 60, fd_limit=512, file_limit=256 * 1024**2))
     project = destination / 'synthetic-project'
     project.mkdir()
     for name in ('autonomy', 'ghidra_scripts', 'tools'):
@@ -114,8 +117,8 @@ def main():
     # Reusing the persistent project exercises -process, not another import.
     cache = private / 'campaign/ghidra-cache'
     with ghidra_command(ROOT, args.toolkit, image, destination / 'persistent-reuse', cache,
-                        target['rva'], target['size'], bridge=bridge) as command:
-        successful(run(command, destination, 'persistent-reuse', 180, fd_limit=512))
+                        target['rva'], target['size'], bridge=bridge, large_files=True) as command:
+        successful(run(command, destination, 'persistent-reuse', 180, fd_limit=512, file_limit=256 * 1024**2))
     require(code_digest(ROOT) == source_digest, 'pipeline source changed during qualification')
     readiness = {'schema': 1, 'passed': True, 'code_sha256': source_digest,
         'toolchain_sha256': sha256(args.toolchain), 'synthetic_pipeline': True,

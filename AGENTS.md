@@ -31,3 +31,9 @@ worktree and build/launch checkout belong to their existing workers.
   This does not change the compiler or original strict guest/test profiles.
 - The user requested construction before execution. Preserve both launch holds;
   no retail analysis campaign, timer or background process starts during build.
+- The user subsequently authorized the first bounded run. DECOMP-003 preserves
+  the original Ghidra guard and adds ghidra_large_guard.py after its real import
+  hit the 64 MiB file cap. Only the file cap and matching assertion rise to
+  256 MiB; all 32 controls and other limits remain. The isolated parent admits
+  this bound only for that fixed service. Compiler and strict guest limits stay
+  unchanged. Full synthetic qualification precedes its use.
