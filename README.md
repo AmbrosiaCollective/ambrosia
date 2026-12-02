@@ -3,6 +3,13 @@
 A separate local track for recovering bounded CPU behavior and validating it
 against the original code. The native-menu worker continues in its own checkout.
 
+The active goal is portable recovered-source startup through the pinned native
+runtime's initialized window/resource state, without original game CPU code or
+a console compatibility frontend. Existing native host backends may be reused
+directly. See [the architecture](docs/native-recovery.md) and
+[the dependency pass](reports/DECOMP-004.md). Linux x86-64 and AMD64 PE are the
+currently tested host/input pair, not universal coverage.
+
 The first milestone recovers one call-free 32-byte block-swap routine into C++.
 Its name is provisional. The original leaf and compiled recovery agree in 25,350
 memory comparisons; a deliberately wrong-width control produces mismatches.
@@ -59,3 +66,8 @@ Construction and execution are separate. The tracked build-only hold and private
 execution configuration default to disabled. Readiness requires a complete
 synthetic integration pass and the separate fixed Ghidra profile's guards and
 omission controls. No timer or background campaign is created.
+
+Startup graph development changes the code fingerprint. The earlier autonomous
+readiness receipt does not qualify changed code; a new full qualification is
+required before another campaign. Static analysis has its own synthetic checks
+and uses the original strict read-only isolation profile.

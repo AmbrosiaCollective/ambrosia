@@ -28,21 +28,26 @@ class Decoder:
         if not self.context or not library.LLVMSetDisasmOptions(self.context, 2 | 4):
             raise RuntimeError('LLVM disassembler initialization failed')
 
+    def instruction(self, data, address):
+        if not 1 <= len(data) <= 15:
+            raise ValueError('single-instruction window must contain 1..15 bytes')
+        buffer = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
+        text = ctypes.create_string_buffer(1024)
+        length = self.library.LLVMDisasmInstruction(self.context, buffer, len(buffer),
+                                                   address, text, len(text))
+        if not 1 <= length <= len(data):
+            raise ValueError('undecodable instruction; refusing byte resynchronization')
+        return {'size': length, 'text': text.value.decode('ascii').strip()}
+
     def decode(self, data, address):
         if not 1 <= len(data) <= 4096:
             raise ValueError('decode input exceeds bounded function window')
         cursor = 0
         result = []
         while cursor < len(data):
-            buffer = (ctypes.c_uint8 * (len(data) - cursor)).from_buffer_copy(data[cursor:])
-            text = ctypes.create_string_buffer(1024)
-            length = self.library.LLVMDisasmInstruction(self.context, buffer, len(buffer),
-                                                       address + cursor, text, len(text))
-            if not 1 <= length <= min(15, len(data) - cursor):
-                raise ValueError('undecodable instruction; refusing byte resynchronization')
-            result.append({'offset': cursor, 'size': length,
-                           'text': text.value.decode('ascii').strip()})
-            cursor += length
+            instruction = self.instruction(data[cursor:cursor + 15], address + cursor)
+            result.append({'offset': cursor, **instruction})
+            cursor += instruction['size']
         return result
 
     def close(self):

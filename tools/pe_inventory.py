@@ -53,6 +53,8 @@ class Image:
         directories = self.unpack('I', optional + 108)[0]
         if directories < 4 or 112 + directories * 8 > optional_size:
             raise InvalidImage('invalid directory table')
+        self.directories = [self.unpack('II', optional + 112 + index * 8)
+                            for index in range(directories)]
         self.exception_rva, self.exception_size = self.unpack('II', optional + 112 + 3 * 8)
         self.sections = []
         table = optional + optional_size
