@@ -32,6 +32,12 @@ comparisons with controlled dependencies. Real initializer bodies, native
 dependency implementations, structured exceptions and game entry remain open;
 see [the CRT core milestone](reports/DECOMP-006.md).
 
+One C initializer's complete four-function chain is now recovered as a native
+two-word state update, with 800 original/native comparisons and no dependency
+stubs. Both canonical components build together; see
+[the closed initializer milestone](reports/DECOMP-007.md). The remaining real
+startup dependencies and source-only window are still unfinished.
+
 Tracked tools use the Python standard library and the installed LLVM18 C API.
 No dependencies were downloaded. The PE inventory lists unwind-described ranges;
 it deliberately does not claim a complete function census or a decompilation

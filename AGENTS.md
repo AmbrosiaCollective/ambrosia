@@ -70,3 +70,19 @@ worktree and build/launch checkout belong to their existing workers.
   are unchanged. Controlled nonreturn exits use a bounded native test escape.
   This is a component oracle, never live game entry or structured-exception
   equivalence. It retains the original strict guest limits and all hash gates.
+- DECOMP-007's manual options oracle executes a closed four-function chain,
+  59 original bytes total, without dependency stubs or byte patches. Preserving
+  relative addresses needs a measured 179,904,512-byte private anonymous virtual
+  reservation, within the unchanged 512 MiB AS profile. Check current AS headroom
+  before reservation. Only code pages become private RX; the two controlled
+  aligned words stay RW/nonexecuting. No concurrency/MMIO/fault-order proof.
+- tools/build_components.py is the separate bounded multi-unit compiler profile.
+  Preserve build_core.py unchanged. The new profile admits at most sixteen
+  manifest-listed C++ units, each listed once, with validated safe paths and an
+  exact generated library-only CMake recipe. Existing 32-file/1MiB-per-file/4MiB
+  source and 1MiB archive bounds remain. Sixteen guards run in the same namespace
+  before every fixed command; syntax checks cover every unit before CMake.
+  Source/scratch inode aliases are denied. Original compiler isolation/filter,
+  resources, RO inputs and no-output-execution scope remain. Writable-source,
+  path/command/coverage and later-unit syntax controls validate fail-closed use.
+  Guest/test profiles remain unchanged and execution is never escalated.

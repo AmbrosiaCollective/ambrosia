@@ -61,8 +61,12 @@ The canonical recovered component source is maintained separately from probes
 under ignored private work. It contains ordinary native C++ and typed dependency
 declarations; test controls and original-ABI bridges stay outside that tree.
 Its library-only CMake project is built with the separate compiler-only
-`tools/build_core.py`. The helper requires a pinned source manifest and fixed
-CMake recipe, checks syntax before configure/build and never runs output.
+`tools/build_core.py` for the preserved one-unit revision. The separate
+`tools/build_components.py` supports up to sixteen manifest-listed C++ units
+within the same source/artifact and compiler-resource bounds. It validates all
+unit paths and coverage, derives an exact library-only CMake recipe, checks
+every unit's syntax, and runs sixteen guards in the command's own namespace
+before each step. Neither compiler helper runs its output.
 An exact-source flattened probe independently qualifies recovered behavior.
 Unimplemented native dependencies remain explicit, not successful placeholders.
 
