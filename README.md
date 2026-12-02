@@ -26,6 +26,12 @@ includes reviewed initializer tables and locked atomic instructions; see
 [the dispatcher milestone](reports/DECOMP-005.md). These component results do
 not establish source-only game startup.
 
+The CRT startup orchestrator now has a canonical private C++ source tree and
+native static-library build. Its exact source passes 778 original/model
+comparisons with controlled dependencies. Real initializer bodies, native
+dependency implementations, structured exceptions and game entry remain open;
+see [the CRT core milestone](reports/DECOMP-006.md).
+
 Tracked tools use the Python standard library and the installed LLVM18 C API.
 No dependencies were downloaded. The PE inventory lists unwind-described ranges;
 it deliberately does not claim a complete function census or a decompilation

@@ -54,3 +54,19 @@ worktree and build/launch checkout belong to their existing workers.
   title initializers. Input, instruction/branch, source, tool and ELF identities
   gate use; no profile permissions/resource limits change. Recovered engine
   logic stays portable and calls native callbacks directly.
+- DECOMP-006 adds the separate compiler-only tools/build_core.py for the private
+  native source project. It accepts only the pinned fixed library-only CMake
+  recipe and hashed bounded source tree: 32 files, 1 MiB/file, 4 MiB total.
+  Original compiler namespace/filter and 2 GiB AS, 45/50 CPU, 64 MiB files,
+  128 FDs and 60s/command remain. Sixteen guards precede syntax/configure/build;
+  syntax errors stop later stages. CMake try-compiles static libraries and no
+  output is run. Read-only sources, hidden credentials/game/GPU and network
+  denial remain. A writable-source omission, manifest/command-injection and
+  malformed-source controls pass. Returned archives are capped at 1 MiB.
+  Preserve the older compiler helpers and all guest/test profiles unchanged.
+- The manual CRT oracle executes the exact reviewed 369-byte entry routine
+  with 19 fixed instrumented dependencies in private RX pages. Test-only
+  trampolines substitute dependency entrypoints; the original routine bytes
+  are unchanged. Controlled nonreturn exits use a bounded native test escape.
+  This is a component oracle, never live game entry or structured-exception
+  equivalence. It retains the original strict guest limits and all hash gates.
