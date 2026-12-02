@@ -62,3 +62,41 @@ after source changes and must not authorize a new campaign. Shader work,
 complete dependencies, recovered startup integration and a native source-only
 window remain unfinished. Further work follows pending/indirect dependencies
 and recovers connected startup behavior with direct native host boundaries.
+
+## Connected branching recovery
+
+The dependency pass identifies a small indirectly sourced byte-copy loop six
+direct-call edges from the executable entry point. The helper has no own unwind
+record. The initial admission preflight rejected an incorrect unwind-range
+assumption before any original instructions ran. The corrected private contract
+anchors the full input fingerprint, next metadata boundary, exact 59-byte
+instruction sequence and every internal branch target. LLVM and Capstone check
+the complete sequence independently; calls, external branches and RIP-relative
+memory dependencies are excluded. This is a manually reviewed decompilation;
+no broader Ghidra flow domain or isolation capability was enabled.
+
+Readable C++ implements the byte loop, reloads its source pointer and preserves
+sequential overlapping-memory behavior, termination and destination return.
+Its platform-independent implementation calls no original code. A separate
+test-only Microsoft ABI bridge calls the original for comparisons. The original
+compiler profile builds the two private units; all nine guard checks pass,
+source/artifact hashes gate execution and compiled output never executes inside
+the compiler service. Native execution uses the unchanged strict guest profile
+and a private code page transitioned from RW to RX, never simultaneous WX.
+
+All 32,932 original/C++/independent-memory-model comparisons pass. Coverage
+includes 14,576 potentially overlapping-range cases, 32 null-source cases,
+four capacity-one cases with an inaccessible null pointer cell and 128 bounded
+disjoint zero-capacity cases. A deliberately wrong capacity implementation
+differs in 19,344 executed cases. Complete buffers and destination return
+pointers are checked. Static admission takes 0.961 seconds; differential
+execution takes 1.163 seconds with 265,289,728 bytes sampled peak RSS. Both exit
+0 without timeout/watchdog failure. Full input and compiled source hashes match
+afterward. No full game startup, graphics work or host display access occurs.
+
+The original name/type and dynamic startup use remain unconfirmed. Source-cell
+aliasing, concurrency, MMIO, invalid-pointer fault order and all-input
+equivalence are outside this corpus. This is a second recovered helper, not a
+recovered startup subsystem or source-only window. Its original bytes, target,
+C++ source, compiler artifact and raw diagnostics remain private and outside
+Git. Only Linux x86-64/GCC execution is verified; other native targets need tests.

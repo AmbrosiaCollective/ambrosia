@@ -15,6 +15,11 @@ Its name is provisional. The original leaf and compiled recovery agree in 25,350
 memory comparisons; a deliberately wrong-width control produces mismatches.
 See [the milestone report](reports/DECOMP-001.md) for scope and limitations.
 
+A second recovery covers a branching byte-copy helper on a static startup
+dependency path. Its native C++ agrees with the original and an independent
+memory model in 32,932 cases. It remains private and unintegrated; see
+[the startup recovery evidence](reports/DECOMP-004.md).
+
 Tracked tools use the Python standard library and the installed LLVM18 C API.
 No dependencies were downloaded. The PE inventory lists unwind-described ranges;
 it deliberately does not claim a complete function census or a decompilation
