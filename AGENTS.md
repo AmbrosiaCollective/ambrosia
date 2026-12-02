@@ -86,3 +86,23 @@ worktree and build/launch checkout belong to their existing workers.
   resources, RO inputs and no-output-execution scope remain. Writable-source,
   path/command/coverage and later-unit syntax controls validate fail-closed use.
   Guest/test profiles remain unchanged and execution is never escalated.
+- DECOMP-008 prepares a separate fixed static batch service. At most 32 target
+  bodies, 4 KiB each/64 KiB total, are packed without rewriting instructions and
+  remapped only inside Ghidra's program model at their original addresses. A
+  bounded read-only plan supplies independently decoded instruction extents.
+  No original code executes. Preserve historical services; retain large-import
+  resources, Landlock executable descriptors, seccomp, W^X and privacy controls.
+  Six added snapshot/plan bound/hash/RO checks make 38 guards before Java.
+  Validate guards, writable-script/plan omissions, authored branch/call batch,
+  cache reuse and independent boundary/flow rejection before real static use.
+  Missing program data/dependencies remain explicit; pseudocode is evidence,
+  never automatic executable recovery or a startup-equivalence claim.
+- DECOMP-008's record oracle uses the unchanged original strict guest profile.
+  Two reviewed 40-byte void initializer entries execute without patches or
+  dependency stubs in one private anonymous reservation capped at 32 MiB
+  (measured 27,594,752 bytes). Only their code pages become private RX; two
+  controlled records and surrounding guards remain private RW/nonexecuting.
+  Exact input/unwind/byte/instruction/store-order and width gates precede entry.
+  Native/probe syntax checks, guarded builds and a synthetic model check must
+  pass first. Scope is ordinary aligned record stores and repeated calls; no
+  concurrency, MMIO, fault-order, semantic-name or full-startup proof is implied.

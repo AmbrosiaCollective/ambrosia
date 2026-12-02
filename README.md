@@ -94,3 +94,12 @@ Startup graph development changes the code fingerprint. The earlier autonomous
 readiness receipt does not qualify changed code; a new full qualification is
 required before another campaign. Static analysis has its own synthetic checks
 and uses the original strict read-only isolation profile.
+
+## Latest local milestone
+
+DECOMP-008 qualifies bounded multi-function startup analysis and validates two
+closed C++ initializer entries as one native record component. The real batch
+decompiles 24 bodies; seven requested bodies remain held for review. All 1,024
+original/native record comparisons pass. Live source-only initialization and the
+visible-window goal remain open. See [the report](reports/DECOMP-008.md) and
+[batch-analysis instructions](docs/startup-batch-analysis.md).
