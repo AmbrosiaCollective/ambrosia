@@ -42,3 +42,15 @@ worktree and build/launch checkout belong to their existing workers.
   byte/address provenance; never commit snapshots or claim whole-image caller
   coverage from them. The native differential harness always rechecks and reads
   the original executable. No CPU budget increase is implied by this change.
+- The active recovered-source startup goal authorizes further reviewed static
+  analysis and bounded recovery probes. The old automatic campaign stays parked
+  until its changed source is requalified; manual probes have their own gates.
+- DECOMP-005's manual TLS oracle uses the unchanged strict sandbox. Its exact
+  reviewed 102-byte dispatcher runs with controlled callback/data cells in one
+  private 32 MiB anonymous reservation, with only its first page made RX. The
+  fixed compiled test bridge temporarily installs a private GS context and
+  verifies/restores the previous context. A synthetic roundtrip and model tests
+  precede original entry. Only four fixed instrumented callbacks execute, not
+  title initializers. Input, instruction/branch, source, tool and ELF identities
+  gate use; no profile permissions/resource limits change. Recovered engine
+  logic stays portable and calls native callbacks directly.

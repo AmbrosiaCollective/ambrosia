@@ -28,9 +28,7 @@ class Decoder:
         if not self.context or not library.LLVMSetDisasmOptions(self.context, 2 | 4):
             raise RuntimeError('LLVM disassembler initialization failed')
 
-    def instruction(self, data, address):
-        if not 1 <= len(data) <= 15:
-            raise ValueError('single-instruction window must contain 1..15 bytes')
+    def _instruction(self, data, address):
         buffer = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
         text = ctypes.create_string_buffer(1024)
         length = self.library.LLVMDisasmInstruction(self.context, buffer, len(buffer),
@@ -38,6 +36,27 @@ class Decoder:
         if not 1 <= length <= len(data):
             raise ValueError('undecodable instruction; refusing byte resynchronization')
         return {'size': length, 'text': text.value.decode('ascii').strip()}
+
+    def instruction(self, data, address):
+        if not 1 <= len(data) <= 15:
+            raise ValueError('single-instruction window must contain 1..15 bytes')
+        result = self._instruction(data, address)
+        # LLVM18 prints LOCK as a separate one-byte item. It is a prefix,
+        # not an instruction boundary; admit only a complete lockable memory op.
+        if result == {'size': 1, 'text': 'lock'} and data[0] == 0xf0:
+            if len(data) == 1:
+                raise ValueError('truncated lock prefix')
+            operation = self._instruction(data[1:], address + 1)
+            parts = operation['text'].split(None, 1)
+            lockable = {'add', 'adc', 'and', 'btc', 'btr', 'bts', 'cmpxchg',
+                        'cmpxchg8b', 'cmpxchg16b', 'dec', 'inc', 'neg', 'not',
+                        'or', 'sbb', 'sub', 'xadd', 'xchg', 'xor'}
+            operands = parts[1] if len(parts) == 2 else ''
+            memory = operands if parts[0] == 'xchg' else operands.split(',', 1)[0]
+            if parts[0] not in lockable or '[' not in memory:
+                raise ValueError('lock prefix is not followed by a reviewed memory operation')
+            return {'size': operation['size'] + 1, 'text': 'lock ' + operation['text']}
+        return result
 
     def decode(self, data, address):
         if not 1 <= len(data) <= 4096:

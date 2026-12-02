@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 if Path('/packages/capstone').is_dir():
     sys.path.insert(0, '/packages')
 from pe_inventory import InvalidImage, fingerprint, open_image
-from pe_startup import directory, executable, import_slots, startup_roots
+from pe_startup import callback_table, directory, executable, import_slots, startup_roots
 from x64_flow import FlowDecoder
 
 
@@ -119,9 +119,13 @@ class StartupGraph:
                 'instructions': list(instructions.values()), 'edges': edges,
                 'stops': stops, 'data_rvas': sorted(data_references)}
 
-    def build(self):
+    def build(self, callback_tables=()):
+        if len(callback_tables) > 16:
+            raise ValueError('too many reviewed callback tables')
         roots = startup_roots(self.image)
-        pending = deque(item['rva'] for item in roots)
+        for begin, end in callback_tables:
+            roots.extend(callback_table(self.image, begin, end))
+        pending = deque(dict.fromkeys(item['rva'] for item in roots))
         requested = set(pending)
         nodes = []
         while pending and len(nodes) < self.max_nodes and self.instructions < self.max_instructions:
@@ -144,6 +148,7 @@ class StartupGraph:
                     'edge_resolutions': dict(resolutions), 'game_code_executed': False,
                     'dynamic_startup_coverage': False, 'complete_dependency_graph': False,
                     'delay_import_directory_present': bool(directory(self.image, 13)[0]),
+                    'table_callback_roots': sum(item['kind'] == 'table_callback' for item in roots),
                     'budgets': {'nodes': self.max_nodes, 'instructions': self.max_instructions,
                                 'instructions_per_node': self.per_node}}}
 
@@ -155,13 +160,19 @@ def main():
     parser.add_argument('--nodes', type=int, default=128)
     parser.add_argument('--instructions', type=int, default=8192)
     parser.add_argument('--per-node', type=int, default=512)
+    parser.add_argument('--callback-table', action='append', default=[],
+                        help='Reviewed BEGIN_RVA:END_RVA pointer array; private target metadata')
     args = parser.parse_args()
     if fingerprint(args.image) != args.sha256:
         raise ValueError('input fingerprint mismatch')
     image = open_image(args.image)
     decoder = FlowDecoder()
     try:
-        graph = StartupGraph(image, decoder, args.nodes, args.instructions, args.per_node).build()
+        tables = []
+        for value in args.callback_table:
+            begin, end = value.split(':')
+            tables.append((int(begin, 0), int(end, 0)))
+        graph = StartupGraph(image, decoder, args.nodes, args.instructions, args.per_node).build(tables)
         graph['input_sha256'] = args.sha256
         if fingerprint(args.image) != args.sha256:
             raise ValueError('input changed during analysis')

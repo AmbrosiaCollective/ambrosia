@@ -66,6 +66,26 @@ def startup_roots(image):
     raise InvalidImage('unterminated TLS callback list')
 
 
+def callback_table(image, begin, end):
+    if begin < 0 or end < begin or (end - begin) % 8 or end - begin > 8192:
+        raise InvalidImage('callback table outside bounded pointer-array domain')
+    if begin == end:
+        return []
+    section = image.section_for(begin, end - begin)
+    if section.executable or not section.flags & 0x40000000:
+        raise InvalidImage('callback table must be readable nonexecuting data')
+    roots = []
+    for slot in range(begin, end, 8):
+        address = integer(image, slot, 8)
+        if not address:
+            continue
+        target = address - image.image_base
+        if not executable(image, target):
+            raise InvalidImage('callback table contains a non-code pointer')
+        roots.append({'kind': 'table_callback', 'rva': target, 'slot_rva': slot})
+    return roots
+
+
 def import_slots(image):
     rva, size = directory(image, 1)
     if not rva:

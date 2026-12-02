@@ -20,6 +20,12 @@ dependency path. Its native C++ agrees with the original and an independent
 memory model in 32,932 cases. It remains private and unintegrated; see
 [the startup recovery evidence](reports/DECOMP-004.md).
 
+The recovered thread-initializer dispatcher also agrees with its original in
+1,280 controlled state/callback/reentry comparisons. Dependency mapping now
+includes reviewed initializer tables and locked atomic instructions; see
+[the dispatcher milestone](reports/DECOMP-005.md). These component results do
+not establish source-only game startup.
+
 Tracked tools use the Python standard library and the installed LLVM18 C API.
 No dependencies were downloaded. The PE inventory lists unwind-described ranges;
 it deliberately does not claim a complete function census or a decompilation

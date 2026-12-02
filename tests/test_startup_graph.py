@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(Path(__file__).parent))
 from test_inventory import synthetic_image
 from pe_inventory import Image, InvalidImage
-from pe_startup import import_slots, startup_roots
+from pe_startup import callback_table, import_slots, startup_roots
 from startup_graph import StartupGraph
 from x64_flow import FlowDecoder
 
@@ -131,6 +131,23 @@ class StartupTests(unittest.TestCase):
         struct.pack_into('<II', data, 152 + 112 + 13 * 8, 0x2190, 8)
         self.assertTrue(self.graph(data)['summary']['delay_import_directory_present'])
 
+    def test_reviewed_callback_table_adds_roots_without_duplicate_work(self):
+        image = Image(fixture())
+        roots = callback_table(image, 0x2180, 0x2190)
+        self.assertEqual(roots, [{'kind': 'table_callback', 'rva': 0x1040,
+                                 'slot_rva': 0x2180}])
+        graph = StartupGraph(image, self.decoder).build([(0x2180, 0x2190)])
+        self.assertEqual(graph['summary']['table_callback_roots'], 1)
+        self.assertEqual(len([node for node in graph['nodes'] if node['rva'] == 0x1040]), 1)
+
+    def test_callback_table_rejects_non_code_and_invalid_extents(self):
+        data = fixture()
+        struct.pack_into('<Q', data, 1408, 0x140002000)
+        for begin, end in ((0x2180, 0x2190), (0x1000, 0x1008), (0x2180, 0x2181),
+                           (0x2180, 0x2170), (0x2180, 0x5188)):
+            with self.subTest(begin=begin, end=end), self.assertRaises(InvalidImage):
+                callback_table(Image(data), begin, end)
+
     def test_unwindless_root_is_marked_exploratory(self):
         data = fixture()
         struct.pack_into('<I', data, 152 + 112 + 28, 24)
@@ -143,6 +160,28 @@ class StartupTests(unittest.TestCase):
         self.decoder.llvm.instruction = lambda data, address: {'size': 2, 'text': 'wrong'}
         with self.assertRaises(ValueError):
             self.decoder.decode(b'\xc3', 0)
+
+    def test_lock_prefix_is_one_atomic_instruction(self):
+        data = bytes.fromhex('f0 48 0f b1 0d 00 00 00 00')
+        instruction = self.decoder.decode(data, 0)
+        self.assertEqual(instruction['size'], 9)
+        self.assertEqual(instruction['kind'], 'ordinary')
+        self.assertEqual(instruction['data_addresses'], [9])
+        self.assertTrue(instruction['text'].startswith('lock cmpxchg'))
+
+    def test_truncated_lock_is_rejected_by_llvm_alone(self):
+        with self.assertRaises(ValueError):
+            self.decoder.llvm.instruction(b'\xf0', 0)
+
+    def test_invalid_lock_operation_is_rejected_by_llvm_alone(self):
+        for data in (bytes.fromhex('f0 90'), bytes.fromhex('f0 01 c8')):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                self.decoder.llvm.instruction(data, 0)
+
+    def test_repeat_string_instructions_keep_complete_boundaries(self):
+        for data in (bytes.fromhex('f3 a4'), bytes.fromhex('f2 ae')):
+            with self.subTest(data=data):
+                self.assertEqual(self.decoder.decode(data, 0)['size'], 2)
 
     def test_reject_excessive_budgets(self):
         for budgets in ({'max_nodes': 257}, {'max_instructions': 32769}, {'per_node': 4097}):

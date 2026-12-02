@@ -45,6 +45,18 @@ it does not execute game code or require graphics/display access. Qualify
 synthetic imports, TLS, branches, direct/indirect calls and rejection controls
 before opening the actual input.
 
+Reviewed callback-array extents can be supplied separately from code roots.
+The frontend validates a readable nonexecuting pointer array and executable
+targets, then follows those dependencies without executing them. Each array is
+bounded to 1,024 pointers, at most 16 arrays; duplicate roots retain provenance
+without duplicate analysis. This is a target-specific assertion of table shape,
+not automatic type recovery or a complete callback census.
+
+LLVM18 reports LOCK separately. The adapter combines one such prefix with a
+complete allowlisted memory operation, rejects truncated/register-only forms,
+and still requires Capstone's independently decoded total length to agree.
+Unsupported encodings remain explicit stops.
+
 ## Storage
 
 Reuse existing read-only game inputs and the installed toolkit. Do not copy the
