@@ -148,6 +148,19 @@ class StartupTests(unittest.TestCase):
             with self.subTest(begin=begin, end=end), self.assertRaises(InvalidImage):
                 callback_table(Image(data), begin, end)
 
+    def test_large_authored_initializer_array(self):
+        data = fixture()
+        data.extend(bytes(32768))
+        struct.pack_into('<I', data, 152 + 56, 0xb000)
+        struct.pack_into('<I', data, 392 + 48, 32768)
+        struct.pack_into('<I', data, 392 + 56, 32768)
+        struct.pack_into('<Q', data, 1024 + 0x1000, 0x140001040)
+        roots = callback_table(Image(data), 0x3000, 0x3000 + 1115 * 8)
+        self.assertEqual(roots, [{'kind': 'table_callback', 'rva': 0x1040,
+                                 'slot_rva': 0x3000}])
+        with self.assertRaises(InvalidImage):
+            callback_table(Image(data), 0, 4097 * 8)
+
     def test_unwindless_root_is_marked_exploratory(self):
         data = fixture()
         struct.pack_into('<I', data, 152 + 112 + 28, 24)

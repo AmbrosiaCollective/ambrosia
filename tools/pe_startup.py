@@ -67,7 +67,7 @@ def startup_roots(image):
 
 
 def callback_table(image, begin, end):
-    if begin < 0 or end < begin or (end - begin) % 8 or end - begin > 8192:
+    if begin < 0 or end < begin or (end - begin) % 8 or end - begin > 4096 * 8:
         raise InvalidImage('callback table outside bounded pointer-array domain')
     if begin == end:
         return []
