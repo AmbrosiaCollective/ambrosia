@@ -105,6 +105,13 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
+DECOMP-014 verifies 31 startup normal-flow bodies in the retained whole-program
+context, including entry/TLS roots, with 31 reproducible decompiler C candidates
+and caller/data reference evidence. One body and two outgoing calls remain held /
+unresolved. These are not rebuilt native source. Phase two remains incomplete;
+work stopped for review. See [the focused-body report](reports/DECOMP-014.md).
+
+
 DECOMP-013 reaches the first phase-two discussion milestone: saved/reopened main
 analysis with 407,503 decoded instructions, plus a seventeen-module structural
 code/data/prototype census and bounded startup reference graph. Function bodies

@@ -170,3 +170,10 @@ worktree and build/launch checkout belong to their existing workers.
   body save/reopen and byte/omitted-return controls pass. A baseline truncated-
   return acceptance bug is preserved; the correction rejects it without activation.
   Original profiles, old campaign holds and sibling workers remain unchanged.
+
+- DECOMP-014's second discussion milestone is verified: 31 accepted normal-flow
+  bodies, saved reference evidence and C candidates reproducible across two RO
+  passes. One candidate body and two calls stay held/unresolved. All origin files
+  remain unchanged. The user requested a milestone review stop, so stop here;
+  do not equate these candidates with semantically recovered/rebuildable source
+  or completed phase two. A later explicit continuation can resume this track.

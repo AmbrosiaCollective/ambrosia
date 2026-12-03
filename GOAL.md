@@ -141,12 +141,13 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
-Status: resumed by the user after the first discussion milestone. The next
-bounded milestone establishes independently checked startup-function bodies and
-caller/data relationships in persistent whole-program context. See
+Status: second discussion milestone verified; stopped for user review. Thirty-one
+startup normal-flow bodies and C candidates now persist in whole-program context,
+with independently checked boundaries and caller/data reference evidence. See
 [DECOMP-014](reports/DECOMP-014.md). The earlier listing/census milestone remains
 in [DECOMP-013](reports/DECOMP-013.md). Full phase-two acceptance remains open;
-no phase-three scaffold has started. Stop after the next verified milestone.
+source semantics/types and the broader graph are unfinished. No phase-three
+scaffold has started. Wait for further user direction after this milestone.
 
 
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,
