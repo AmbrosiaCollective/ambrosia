@@ -2,9 +2,9 @@
 
 Goal ID: DECOMP-009. Planned on 2026-12-02. The user activated a goal limited to
 phase 0, completed in [DECOMP-010](reports/DECOMP-010.md), then activated phase 1
-in [DECOMP-011](reports/DECOMP-011.md). The current goal stops before phase 2;
-later phases remain planned. No timer or old autonomous campaign is armed, and
-historical campaign holds remain in place.
+in [DECOMP-011](reports/DECOMP-011.md). Subsequent explicit continuations authorized
+bounded phase-two milestones; later phases remain planned. No timer or old
+autonomous campaign is armed, and historical campaign holds remain in place.
 
 ## Objective
 
@@ -115,11 +115,12 @@ and gameplay. No unmeasured claim that a black window means one call before a fr
 
 Status: qualification gate complete under the explicit incomplete-analysis
 allowance below. Sixteen DLLs import, reopen and resume with verified retained
-context; main-image import is precisely recorded as CPU-incomplete. Auto-analysis
-remains partial and no complete recovery is claimed. See
+context. The main-image import later succeeds in
+[DECOMP-012](reports/DECOMP-012.md), superseding its earlier CPU-incomplete attempt.
+Auto-analysis remains partial and no complete recovery is claimed. See
 [the acceptance report](reports/DECOMP-011.md) and
-[the persistent-analysis design](docs/persistent-analysis.md). Phase two has not
-started; the active goal ends at this gate.
+[the persistent-analysis design](docs/persistent-analysis.md). The earlier active
+phase-one goal ended at this gate; phase two proceeds through later user requests.
 
 Review and prepare a separate isolated Ghidra headless profile with persistent
 projects, read-only inputs, resumable analysis and bounded output. Preserve older
@@ -141,13 +142,16 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
-Status: second discussion milestone verified; stopped for user review. Thirty-one
-startup normal-flow bodies and C candidates now persist in whole-program context,
-with independently checked boundaries and caller/data reference evidence. See
-[DECOMP-014](reports/DECOMP-014.md). The earlier listing/census milestone remains
+Status: third bounded discussion milestone verified; stopped for user review.
+[DECOMP-015](reports/DECOMP-015.md) adds sixteen TLS initializer/dependency bodies
+and explicit storage/consumer layout contracts, for forty-seven focused bodies
+retained in the seventeen-module context. The earlier 31 startup bodies and
+reproducible C candidates remain in [DECOMP-014](reports/DECOMP-014.md).
+The earlier listing/census milestone remains
 in [DECOMP-013](reports/DECOMP-013.md). Full phase-two acceptance remains open;
 source semantics/types and the broader graph are unfinished. No phase-three
-scaffold has started. Wait for further user direction after this milestone.
+scaffold has started. Next work is callback registration and its writer,
+allocation/error/lifetime contracts. Wait for user direction after this milestone.
 
 
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,
@@ -347,9 +351,9 @@ resource/storage totals, skipped coverage, remaining blockers and the next
 dependency set. Track source compiled only, original-oracle tests, native-only
 tests and actual integrated game behavior as different evidence categories.
 
-The next implementation task is **phase 1, persistent whole-program analysis**:
-use the completed phase-zero module/dependency manifest to qualify persistent
-import and resumable complete export on authored fixtures, then the available
-real modules. The current phase-one goal stops before phase two. Do not resume
-the old small-function campaign as a substitute. No full-title Ghidra import,
-tool installation, original-code run or background campaign starts automatically.
+Current work is **phase 2, connected code/data/type inventory**. Follow the latest
+milestone report for the verified checkpoint and remaining dependencies; preserve
+the seventeen-module project and independently checked bodies. Full startup
+closure, semantic types and source-build acceptance remain open. Do not resume
+the old small-function campaign as a substitute. No tool installation,
+original-code run or background campaign starts automatically.

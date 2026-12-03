@@ -105,6 +105,14 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
+DECOMP-015 extends the startup cohort with fifteen TLS initializer callbacks and
+one required dependency: sixteen additional normal-flow bodies and reproducible
+C candidates. Static evidence identifies the shared control-flow guard dispatch
+mechanism, the finite initializer table and consumer-side TLS/cleanup layouts.
+The previous thirty-one bodies remain in the combined context. These candidates
+are not rebuilt or behaviorally verified source; full phase two remains open.
+See [the callback and storage report](reports/DECOMP-015.md).
+
 DECOMP-014 verifies 31 startup normal-flow bodies in the retained whole-program
 context, including entry/TLS roots, with 31 reproducible decompiler C candidates
 and caller/data reference evidence. One body and two outgoing calls remain held /

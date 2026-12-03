@@ -190,3 +190,12 @@ worktree and build/launch checkout belong to their existing workers.
   three authored storage/dispatch/table checks pass. Zero-fill, raw backing,
   consumer access widths and public ABI fields remain separate evidence. Never
   promote those observations to writer, lifetime, signature or runtime proof.
+
+- DECOMP-015's third milestone is verified: sixteen additional bodies, including
+  all fifteen initial TLS-table callbacks, reproduce across two read-only passes.
+  The earlier thirty-one bodies/references/C candidates are unchanged in the
+  extended context; forty-seven distinct bodies are retained in the final
+  byte-verified context snapshot. Consumer layout and dispatch classification
+  do not resolve dynamic cleanup targets, writers, capacity or lifetimes. The
+  original import-tail body remains held. Stop for user review; phase two stays
+  incomplete and no phase-three build or old campaign begins automatically.
