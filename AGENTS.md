@@ -115,3 +115,17 @@ worktree and build/launch checkout belong to their existing workers.
   inventory entry. Parser tests use the unchanged strict helper. No target code,
   Ghidra campaign, host GPU/display capability or execution escalation is added.
   Preserve original profiles, failed attempts and private target output.
+- DECOMP-011's separate persistent whole-module service keeps original profiles
+  unchanged. Fixed Ghidra/JDK/scripts and complete explicit PE inputs are RO;
+  project/settings/cache generations are private and hash checked. Forty-one
+  fail-closed guards precede Java. A measured Function ID worker failure required
+  a hard 64-task limit; two analysis CPUs, 64 GiB AS, 8 GiB data/sampled RSS,
+  2 GiB Java heap and 512 FDs remain bounded. CPU is 900/960 seconds per process,
+  parent wall at most 1,200 seconds and analysis slices 1–300 seconds per program.
+  Normal files stay 256 MiB; a separately qualified 1 GiB database profile may
+  be selected after a measured file-limit failure. Inputs stay 256 MiB and each
+  inventory export stays 64 MiB. State has a sampled 32 GiB storage bound and
+  16 GiB free-space floor, not a hard quota. Validate authored import/reopen/resume,
+  omission, timeout, signature/data/function and stale-state controls before
+  real-module use. Never overlap Java stages against the same pinned toolkit.
+  No guest/game execution, networking, GPU access or old campaign is added.
