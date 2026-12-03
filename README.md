@@ -105,6 +105,15 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
+DECOMP-016 completes the phase-two inventory acceptance gate: seventeen modules,
+116 sections, 309,195 selected function records, 878,132 decoded instructions,
+963,785 defined data items, and a joined code/data/type/reference evidence graph.
+The 47 independently verified bodies remain distinct from unverified records;
+310,628 function/range-start candidates still lack independent boundary proof.
+Original function/variable totals and unseen runtime edges remain unknown. This
+is inventory completion, with phase three still planned. See
+[the acceptance report](reports/DECOMP-016.md).
+
 DECOMP-015 extends the startup cohort with fifteen TLS initializer callbacks and
 one required dependency: sixteen additional normal-flow bodies and reproducible
 C candidates. Static evidence identifies the shared control-flow guard dispatch

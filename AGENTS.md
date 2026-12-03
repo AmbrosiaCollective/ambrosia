@@ -210,3 +210,19 @@ worktree and build/launch checkout belong to their existing workers.
   default outer sandbox and reviewed isolation. If the canonical checkout remains
   read-only, run analysis in private temporary output; separately approved trusted
   file-copy/Git steps may save reviewed results. Never escalate analysis or tests.
+
+- DECOMP-016 completes the requested phase-two inventory acceptance gate. All 17
+  modules and 116 sections have exact accounted byte dispositions, raw database
+  and PE metadata recordsets, module/view-scoped identities and a joined unknown
+  ledger. All 47 body proofs persist; full source/type/function recovery is not
+  inferred. Generic static tools use unchanged strict controls. The data join
+  reuses the byte-pinned 14-check census bootstrap: 600/660 CPU seconds, 512 MiB AS,
+  4 MiB shards and checked/sampled 256 MiB return bounds. Read-only Ghidra inventory
+  reuses the exact 41-guard profile and original resources; its separate fixed
+  script has source-enforced 768 MiB/module and 1 GiB total return bounds, not
+  filesystem quotas. Historical source snapshots qualify only immutable data
+  reads, never executing old code or resuming its analysis. Preserve all profiles,
+  original projects, source snapshots, failures and superseded views. The exact
+  census-pinned DLL view and per-module coverage gate are mandatory for final
+  acceptance. The completed goal ends here; phase three and the old campaign do
+  not start automatically. No remote publication was authorized.

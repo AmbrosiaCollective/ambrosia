@@ -4,7 +4,8 @@ Goal ID: DECOMP-009. Planned on 2026-12-02. The user activated a goal limited to
 phase 0, completed in [DECOMP-010](reports/DECOMP-010.md), then activated phase 1
 in [DECOMP-011](reports/DECOMP-011.md). Subsequent explicit continuations authorized
 bounded phase-two milestones. On 2026-12-03 the user activated a goal to complete
-phase two; later phases remain planned. No timer or old
+phase two. Its inventory acceptance gate is now verified in
+[DECOMP-016](reports/DECOMP-016.md); later phases remain planned. No timer or old
 autonomous campaign is armed, and historical campaign holds remain in place.
 
 ## Objective
@@ -143,20 +144,18 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
-Status: active completion goal, explicitly authorized on 2026-12-03. Continue
-until the phase-two accounting/evidence acceptance gate below is verified.
-[DECOMP-015](reports/DECOMP-015.md) adds sixteen TLS initializer/dependency bodies
-and explicit storage/consumer layout contracts, for forty-seven focused bodies
-retained in the seventeen-module context. The earlier 31 startup bodies and
-reproducible C candidates remain in [DECOMP-014](reports/DECOMP-014.md).
-The earlier listing/census milestone remains
-in [DECOMP-013](reports/DECOMP-013.md). Full phase-two acceptance remains open;
-source semantics/types and the broader graph are unfinished. No phase-three
-scaffold has started. Next work is callback registration and its writer,
-allocation/error/lifetime contracts, comprehensive region dispositions and
-retained Ghidra data/type/reference exports. The new completion goal supersedes
-earlier milestone review stops; phase three remains outside the active goal.
+Status: inventory acceptance gate complete on 2026-12-03. See
+[DECOMP-016](reports/DECOMP-016.md) for the seventeen-module/116-section region
+accounting, retained database/type/reference exports, scoped evidence graph,
+negative controls and acceptance audit. All 47 independently verified bodies
+persist. Candidate records, unproved boundaries, unresolved edges and remaining
+analysis are separately counted; original function/variable totals are unknown.
 
+Earlier checkpoints remain in [DECOMP-013](reports/DECOMP-013.md),
+[DECOMP-014](reports/DECOMP-014.md) and [DECOMP-015](reports/DECOMP-015.md).
+The explicit completion goal superseded their discussion stops and ends at this
+verified inventory gate. Full source semantics/types and native integration remain
+open work in later phases. Phase three is planned and has not started.
 
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,
 vtable candidates and indirect/jump-table analysis. Resolve chained/cold ranges
@@ -355,7 +354,8 @@ resource/storage totals, skipped coverage, remaining blockers and the next
 dependency set. Track source compiled only, original-oracle tests, native-only
 tests and actual integrated game behavior as different evidence categories.
 
-Current work is **phase 2, connected code/data/type inventory**. Follow the latest
+The next planned task is **phase 3, a native source-build scaffold**. Phase two
+is complete as an accounted inventory, with explicit unresolved recovery work. Follow the latest
 milestone report for the verified checkpoint and remaining dependencies; preserve
 the seventeen-module project and independently checked bodies. Full startup
 closure, semantic types and source-build acceptance remain open. Do not resume
