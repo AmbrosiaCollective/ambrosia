@@ -199,3 +199,14 @@ worktree and build/launch checkout belong to their existing workers.
   do not resolve dynamic cleanup targets, writers, capacity or lifetimes. The
   original import-tail body remains held. Stop for user review; phase two stays
   incomplete and no phase-three build or old campaign begins automatically.
+
+- On 2026-12-03 the user activated completion of phase two. This supersedes
+  the earlier discussion-milestone stops. Continue local inventory/evidence work
+  until all available executable/relevant data regions have accounted dispositions
+  and candidate, proven, unresolved and remaining analysis are separately counted.
+  Unknown semantics stay explicit; candidate C is not recovered source. No phase
+  three, old campaign or remote publication is authorized by this goal. Preserve
+  the 47-body context and all earlier evidence. Analysis/tests remain under the
+  default outer sandbox and reviewed isolation. If the canonical checkout remains
+  read-only, run analysis in private temporary output; separately approved trusted
+  file-copy/Git steps may save reviewed results. Never escalate analysis or tests.

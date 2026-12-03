@@ -3,7 +3,8 @@
 Goal ID: DECOMP-009. Planned on 2026-12-02. The user activated a goal limited to
 phase 0, completed in [DECOMP-010](reports/DECOMP-010.md), then activated phase 1
 in [DECOMP-011](reports/DECOMP-011.md). Subsequent explicit continuations authorized
-bounded phase-two milestones; later phases remain planned. No timer or old
+bounded phase-two milestones. On 2026-12-03 the user activated a goal to complete
+phase two; later phases remain planned. No timer or old
 autonomous campaign is armed, and historical campaign holds remain in place.
 
 ## Objective
@@ -142,7 +143,8 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
-Status: third bounded discussion milestone verified; stopped for user review.
+Status: active completion goal, explicitly authorized on 2026-12-03. Continue
+until the phase-two accounting/evidence acceptance gate below is verified.
 [DECOMP-015](reports/DECOMP-015.md) adds sixteen TLS initializer/dependency bodies
 and explicit storage/consumer layout contracts, for forty-seven focused bodies
 retained in the seventeen-module context. The earlier 31 startup bodies and
@@ -151,7 +153,9 @@ The earlier listing/census milestone remains
 in [DECOMP-013](reports/DECOMP-013.md). Full phase-two acceptance remains open;
 source semantics/types and the broader graph are unfinished. No phase-three
 scaffold has started. Next work is callback registration and its writer,
-allocation/error/lifetime contracts. Wait for user direction after this milestone.
+allocation/error/lifetime contracts, comprehensive region dispositions and
+retained Ghidra data/type/reference exports. The new completion goal supersedes
+earlier milestone review stops; phase three remains outside the active goal.
 
 
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,
