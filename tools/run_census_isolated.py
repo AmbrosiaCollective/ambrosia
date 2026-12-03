@@ -43,7 +43,7 @@ def main():
     if sha(bootstrap) != BOOTSTRAP_SHA256:
         raise ValueError('reviewed data-only bootstrap changed')
     source_hashes = {name: sha(ROOT / 'tools' / name) for name in
-                     ('phase2_census.py', 'pe_inventory.py', 'llvm_decode.py', 'isolation_input_inventory_bootstrap.py')}
+                     ('phase2_census.py', 'pe_inventory.py', 'pe_startup.py', 'llvm_decode.py', 'isolation_input_inventory_bootstrap.py')}
     inputs = {}
     names = set()
     for module in record['modules']:

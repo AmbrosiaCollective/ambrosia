@@ -39,3 +39,16 @@ PE64 fixture; its census independently matches three unwind records and seven
 analyzed function entries, initialized/zero-fill extents and bounded root decoding.
 A writable-metadata omission fails before input processing and returns no census.
 No new resource or execution capability is introduced into earlier profiles.
+
+The first rooted-sampling run exposed a diagnostic distinction: the last byte
+window at the 256-byte cutoff could truncate a valid instruction and report a
+decode error. A focused counterexample fails on that baseline; corrected bounded
+lookahead stops before emitting an instruction that crosses the sample limit.
+Six strict tests and a repeated authored full census now pass. Both earlier
+artifacts and the corrected results are retained, and writable metadata still
+fails before processing.
+
+The census exports every declared startup-root candidate and an explicitly
+bounded sampled reference graph: direct-relative calls/jumps and syntactically
+recognized RIP-relative operands, with known function/unwind/import-slot matches.
+It does not resolve arbitrary indirect control flow or establish a full call graph.

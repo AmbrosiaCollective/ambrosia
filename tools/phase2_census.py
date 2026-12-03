@@ -1,10 +1,10 @@
 """Static structural census. Read bounded PE bytes; never execute target code."""
-from bisect import bisect_right
 from collections import Counter
 import csv
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import sys
@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from pe_inventory import Image, InvalidImage
 from llvm_decode import Decoder
+from pe_startup import import_slots, executable
 
 
 def require(value, message):
@@ -115,6 +116,21 @@ def ghidra_entries(path, image_base, output):
                      'actual_body_coverage_exported': False, 'source_variable_total_known': False}
 
 
+def reference_candidates(instruction):
+    text = instruction['text']
+    references = []
+    if 'direct_relative_target_rva' in instruction:
+        references.append({'kind': 'direct_call' if text.split(None, 1)[0].startswith('call') else 'direct_jump',
+                           'source_rva': instruction['rva'], 'target_rva': instruction['direct_relative_target_rva']})
+    for match in re.finditer(r'\[rip(?:\s*([+-])\s*(0x[0-9a-fA-F]+|[0-9]+))?\]', text):
+        displacement = int(match.group(2), 0) if match.group(2) else 0
+        if match.group(1) == '-':
+            displacement = -displacement
+        references.append({'kind': 'rip_relative_operand', 'source_rva': instruction['rva'],
+                           'target_rva': instruction['rva'] + instruction['size'] + displacement})
+    return references
+
+
 def root_decode(image, roots, decoder):
     result = []
     for root in roots[:128]:
@@ -127,8 +143,11 @@ def root_decode(image, roots, decoder):
             require(section.executable, 'root is outside executable bytes')
             end = min(rva + 256, section.rva + section.raw_size)
             while cursor < end and len(item['instructions']) < 64:
-                data = image.read_rva(cursor, min(15, end - cursor))
+                data = image.read_rva(cursor, min(15, section.rva + section.raw_size - cursor))
                 instruction = decoder.instruction(data, image.image_base + cursor)
+                if cursor + instruction['size'] > end:
+                    item['stop'] = 'bounded_sample_limit'
+                    break
                 row = {'rva': cursor, **instruction}
                 if data[0] in (0xe8, 0xe9) and instruction['size'] == 5:
                     row['direct_relative_target_rva'] = cursor + 5 + int.from_bytes(data[1:5], 'little', signed=True)
@@ -186,17 +205,40 @@ def census_module(image_path, table_path, metadata, directory):
         roots = list(metadata.get('roots', []))
         for table in metadata.get('constructor_tables', []):
             roots.extend({'kind': table['kind'], 'rva': item['rva']} for item in table.get('roots', []))
-        root_counts = {'total': len(roots), 'ghidra_entry_matches': sum(root['rva'] in entries for root in roots)}
+        root_counts = {'total': len(roots), 'unique_rvas': len({root['rva'] for root in roots}),
+                       'ghidra_entry_matches': sum(root['rva'] in entries for root in roots),
+                       'sampled_roots': min(128, len(roots)), 'unsampled_roots': max(0, len(roots) - 128)}
+        for root in roots:
+            rows.add({'kind': 'startup_root_candidate', 'root_kind': root['kind'], 'rva': root['rva'],
+                      'ghidra_entry': root['rva'] in entries, 'unwind_start': root['rva'] in by_begin,
+                      'boundary_proven': False})
         decoder = Decoder()
         try:
             decoded = root_decode(image, roots, decoder)
         finally:
             decoder.close()
+        slots = import_slots(image)
+        edge_counts = Counter()
+        for sample in decoded:
+            for instruction in sample['instructions']:
+                for edge in reference_candidates(instruction):
+                    edge_counts[edge['kind']] += 1
+                    edge['root_rva'] = sample['rva']
+                    edge['target_ghidra_entry'] = edge['target_rva'] in entries
+                    edge['target_unwind_start'] = edge['target_rva'] in by_begin
+                    edge['target_raw_executable'] = executable(image, edge['target_rva'])
+                    if edge['target_rva'] in slots:
+                        edge['import_slot'] = slots[edge['target_rva']]
+                        edge_counts['references_to_import_slots'] += 1
+                    edge['kind'] = 'sample_' + edge['kind']
+                    edge['semantic_edge_proven'] = False
+                    rows.add(edge)
         rows.close()
         return {'image_base': image.image_base, 'sections': sections, 'unwind': dict(counts),
                 'unwind_union_bytes': sum(end - begin for begin, end in union),
                 'overlapping_unwind_bytes': sum(entry.end - entry.begin for entry in ranges) - sum(end - begin for begin, end in union),
                 'ghidra': ghidra, 'roots': root_counts, 'root_decode_samples': decoded,
+                'sample_reference_graph': dict(edge_counts), 'full_call_graph_complete': False,
                 'candidate_files': rows.files, 'candidate_rows': rows.rows,
                 'types': {'prototype_spellings_counted': True, 'structure_layouts_exported': False,
                           'vtable_candidates_verified': 0, 'ownership_or_aliases_proven': False},

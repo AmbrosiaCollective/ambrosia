@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 sys.path.insert(0, str(Path(__file__).parent))
 from test_inventory import synthetic_image
 from pe_inventory import Image
-from phase2_census import Shards, ghidra_entries, interval_bytes, merged_ranges, unwind_detail
+from phase2_census import Shards, ghidra_entries, interval_bytes, merged_ranges, unwind_detail, root_decode, reference_candidates
 
 
 class CensusTests(unittest.TestCase):
@@ -56,6 +56,26 @@ class CensusTests(unittest.TestCase):
                     ghidra_entries(table, 0x140000000, output)
             finally:
                 output.close()
+
+    def test_reference_targets_use_instruction_end_and_signed_displacements(self):
+        row = {'rva': 0x1000, 'size': 7, 'text': 'mov eax, dword ptr [rip - 0x17]'}
+        self.assertEqual(reference_candidates(row)[0]['target_rva'], 0xff0)
+        row = {'rva': 0x1000, 'size': 6, 'text': 'call qword ptr [rip + 42]'}
+        self.assertEqual(reference_candidates(row)[0]['target_rva'], 0x1030)
+        row = {'rva': 0x1000, 'size': 5, 'text': 'call 0x2000', 'direct_relative_target_rva': 0x2000}
+        self.assertEqual(reference_candidates(row)[0]['kind'], 'direct_call')
+        self.assertEqual(reference_candidates({'rva': 0x1000, 'size': 2, 'text': 'call qword ptr [rax]'}), [])
+
+    def test_sample_limit_does_not_report_a_truncated_instruction_as_bad_code(self):
+        class FiveByteDecoder:
+            def instruction(self, data, address):
+                if len(data) < 5:
+                    raise ValueError('truncated synthetic instruction')
+                return {'size': 5, 'text': 'mov eax, 7'}
+        result = root_decode(Image(synthetic_image()), [{'kind': 'fixture', 'rva': 0x1000}], FiveByteDecoder())
+        self.assertEqual(result[0]['stop'], 'bounded_sample_limit')
+        self.assertEqual(len(result[0]['instructions']), 51)
+        self.assertNotIn('error', result[0])
 
     def test_shards_preserve_rows_and_enforce_individual_record_bound(self):
         with tempfile.TemporaryDirectory() as temporary:
