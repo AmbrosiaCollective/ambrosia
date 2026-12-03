@@ -62,3 +62,29 @@ current listing counts. These are database coverage measurements, not complete
 semantic recovery. Known offline host-CA fallback diagnostics are retained
 separately; analysis/unclassified errors and Error bookmarks prevent a completed
 analysis-pass disposition. No real-module use is qualified yet.
+
+## Persistent fixture acceptance
+
+Local implementation commit: `caaa43d`. The final authored project imports both
+programs, analyzes selected whole modules, applies and retains the independently
+specified dispatch signature, reopens read-only and verifies the real saved
+provider target. It retains seven engine functions and three support functions;
+these are authored fixture counts, not title recovery totals. Global value and
+pointer bytes, TLS access, virtual indirect call and cross-module import remain
+visible in saved context and selected decompiler outputs.
+
+Three specific negative controls reject missing functions, changed initialized
+data and an incorrect expected return type despite Ghidra returning zero. Each
+produces the intended script error and leaves the active checkpoint hash intact.
+A deliberate SIGKILL between inspection and receipt/save also leaves it intact;
+a subsequent analysis and read-only reopen pass. Changed cache content with its
+original timestamp and an earlier controller identity are rejected before Java.
+The eleven strict-sandbox model tests pass against the final source snapshot.
+
+The fixed executable allowlist denies Ghidra's GNU demangler subprocess. Its
+error is preserved, and the controller conservatively labels the batch analysis
+incomplete even though required fixture checks and checkpoint transactions pass.
+It is not silently discarded or treated as evidence of full analysis. Cooperative
+timeout saving/resume also passes: a one-second pass saves nine functions with
+both program timeout flags set; a longer pass restores all ten, and read-only
+reopen verifies the retained database. The first real-module import is underway.

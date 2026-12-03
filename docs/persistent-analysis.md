@@ -128,3 +128,10 @@ A successful stage result means its context/receipt/checkpoint checks passed.
 Read each module's `analysis_pass_completed`, timeout, error/bookmark and coverage
 fields separately. `recovery_complete` always remains false in phase one.
 A completed Ghidra pass is not source recovery or a source-build guarantee.
+
+Ghidra's per-file analysis timer is cooperative, not a hard CPU or wall limit.
+The pinned headless implementation also calls post-script analysis with a dummy
+monitor; any work left there remains bounded by the separate process CPU and
+parent wall controls. Preserve timeout flags even if later processing finishes.
+A timed-out pass cannot receive a completed-analysis disposition. Reopening and
+requeueing analysis use saved program state, not a serialized scheduler queue.
