@@ -172,3 +172,11 @@ Fresh real dependency import/reopen and two bounded analysis passes per program
 are proceeding under this identity. The historical main-failure launch/resource
 functions and pre-exit code path are AST-identical to the final parent; only
 post-exit receipt/save verification and activation ordering changed.
+
+
+All sixteen DLLs now have a verified first bounded analysis checkpoint under the
+final parent. Their current databases contain 10,369 known functions;
+10 program receipts carry timeout flags. The conservative policy
+also retains batch-level errors, so these are checkpoint/coverage results,
+not full analysis or recovered-source claims. A second pass is running against
+the retained programs, followed by independent read-only reopening and audit.
