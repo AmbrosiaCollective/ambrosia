@@ -1,0 +1,8 @@
+EXPORTS
+    FixtureEntry
+    FixtureDispatch
+    FixtureTlsCallback
+    FixtureValue DATA
+    FixturePointer DATA
+    FixtureCleanupCount DATA
+    FixtureTlsValue DATA

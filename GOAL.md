@@ -1,7 +1,8 @@
 # Full recovered-source native engine
 
 Goal ID: DECOMP-009. Planned on 2026-12-02. The user activated a goal limited to
-phase 0, completed in [DECOMP-010](reports/DECOMP-010.md). Stop before phase 1;
+phase 0, completed in [DECOMP-010](reports/DECOMP-010.md), then activated phase 1
+in [DECOMP-011](reports/DECOMP-011.md). The current goal stops before phase 2;
 later phases remain planned. No timer or old autonomous campaign is armed, and
 historical campaign holds remain in place.
 
@@ -111,6 +112,10 @@ listed, and the reference contract distinguishes pre-frame startup, rendered men
 and gameplay. No unmeasured claim that a black window means one call before a frame.
 
 ### 1. Qualify persistent whole-program analysis
+
+Status: active, authorized after phase-zero completion. See
+[the implementation report](reports/DECOMP-011.md) and
+[the persistent-analysis design](docs/persistent-analysis.md).
 
 Review and prepare a separate isolated Ghidra headless profile with persistent
 projects, read-only inputs, resumable analysis and bounded output. Preserve older
@@ -332,6 +337,6 @@ tests and actual integrated game behavior as different evidence categories.
 The next implementation task is **phase 1, persistent whole-program analysis**:
 use the completed phase-zero module/dependency manifest to qualify persistent
 import and resumable complete export on authored fixtures, then the available
-real modules. The current phase-zero goal stops before that work. Do not resume
+real modules. The current phase-one goal stops before phase two. Do not resume
 the old small-function campaign as a substitute. No full-title Ghidra import,
 tool installation, original-code run or background campaign starts automatically.

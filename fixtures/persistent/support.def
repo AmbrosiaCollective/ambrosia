@@ -1,0 +1,4 @@
+LIBRARY fixture_support.dll
+EXPORTS
+    FixtureMayFail
+    __CxxFrameHandler3

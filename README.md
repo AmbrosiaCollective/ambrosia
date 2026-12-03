@@ -8,8 +8,9 @@ rebuildable engine source with direct native platform backends, without original
 game CPU execution, guest CPU state or a required console compatibility frontend.
 The plan covers complete inventory and persistent analysis, source/data recovery,
 native startup, the actual interactive game menu, offline gameplay and platform
-validation. The requested phase-zero inventory/reference goal is complete;
-phase one and the old autonomous campaign remain unstarted.
+validation. The requested phase-zero inventory/reference goal is complete.
+Phase one is active in [DECOMP-011](reports/DECOMP-011.md); the old autonomous
+campaign remains parked.
 
 The earlier initialized-window/resource checkpoint remains the first integration
 milestone. Existing native host backends may be reused directly. See
@@ -103,6 +104,11 @@ required before another campaign. Static analysis has its own synthetic checks
 and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
+
+DECOMP-011 is building a separate persistent whole-module Ghidra service.
+Authored PE64/C++ fixture compilation and independent metadata/flow checks pass;
+the isolated service's 41 controls and writable-input omissions pass. Persistent
+import/reopen/resume qualification is underway, before any real-module use.
 
 DECOMP-010 completes phase zero: 110 existing inputs plus two workspace copies,
 17 native AMD64 modules, full physical-file hashes, normal/delay dependency and
