@@ -105,6 +105,13 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
+DECOMP-013 reaches the first phase-two discussion milestone: saved/reopened main
+analysis with 407,503 decoded instructions, plus a seventeen-module structural
+code/data/prototype census and bounded startup reference graph. Function bodies
+and types remain unresolved; full phase two is not complete. Work stopped for
+review. See [the milestone report](reports/DECOMP-013.md).
+
+
 DECOMP-012 successfully imports the complete main executable and verifies its
 saved database through read-only reopen. The fresh shared project contains all
 17 modules; the main has 298,743 loader-created function records. Auto-analysis

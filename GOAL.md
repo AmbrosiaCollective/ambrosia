@@ -141,10 +141,11 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
-Status: authorized in progress. The current bounded discussion milestone is
-main-module checkpointed auto-analysis plus a first seventeen-module structural
-code/data/prototype census. See [DECOMP-013](reports/DECOMP-013.md). Stop at that
-verified milestone; full phase-two acceptance remains the broader contract below.
+Status: first discussion milestone verified; stopped for user review. The main
+checkpoint retains 407,503 decoded instructions and a seventeen-module structural
+code/data/prototype census with explicit gaps. See [DECOMP-013](reports/DECOMP-013.md).
+Full phase-two acceptance remains open under the broader contract below. No
+phase-three scaffold has started.
 
 
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,

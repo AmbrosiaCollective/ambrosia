@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 sys.path.insert(0, str(Path(__file__).parent))
 from test_inventory import synthetic_image
+from llvm_decode import Decoder
 from pe_inventory import Image
 from phase2_census import Shards, ghidra_entries, interval_bytes, merged_ranges, unwind_detail, root_decode, reference_candidates
 
@@ -56,6 +57,23 @@ class CensusTests(unittest.TestCase):
                     ghidra_entries(table, 0x140000000, output)
             finally:
                 output.close()
+
+    def test_llvm_direct_call_target_uses_encoded_signed_displacement(self):
+        data = synthetic_image()
+        image = Image(data)
+        section = image.section_for(0x1000, 6)
+        offset = section.raw_offset
+        data[offset:offset + 6] = bytes.fromhex('e805000000c3')
+        decoder = Decoder()
+        try:
+            samples = root_decode(Image(data), [{'kind': 'fixture', 'rva': 0x1000}], decoder)
+        finally:
+            decoder.close()
+        instruction = samples[0]['instructions'][0]
+        self.assertEqual(instruction['size'], 5)
+        self.assertEqual(instruction['direct_relative_target_rva'], 0x100a)
+        self.assertEqual(reference_candidates(instruction)[0]['kind'], 'direct_call')
+        self.assertEqual(samples[0]['stop'], 'control_boundary')
 
     def test_reference_targets_use_instruction_end_and_signed_displacements(self):
         row = {'rva': 0x1000, 'size': 7, 'text': 'mov eax, dword ptr [rip - 0x17]'}

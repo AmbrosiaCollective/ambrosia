@@ -150,3 +150,10 @@ worktree and build/launch checkout belong to their existing workers.
   and 660s wall. No target code executes; LLVM only decodes bounded root bytes.
   Structural candidate intervals and prototype spellings are not semantic
   function/type proof. Preserve earlier profiles and recorded failure evidence.
+
+- DECOMP-013's completed discussion milestone adds seven strict census tests,
+  including a baseline-negative cutoff regression and an encoded direct-call
+  golden. The final census and writable-metadata omission pass again. Main
+  partial analysis saves/reopens with a retained timeout flag; listing instructions
+  are not recovered function bodies. The user requested stopping at this milestone.
+  Do not interpret it as full phase-two completion or auto-launch further work.
