@@ -1,7 +1,8 @@
 # Main executable persistent import
 
-Status: in progress. Scope is successful full main-image import, verification of
-the saved program and read-only reopen, then stop. No auto-analysis, source
+Status: complete. The full main image imported successfully and its saved
+program passed independent read-only reopen and verification. Work stopped at
+that boundary. No auto-analysis, source
 recovery, game execution or phase-two inventory is requested. Work stays local
 on `decomp`; the existing sealed phase-one project and sibling workers remain
 untouched.
@@ -38,3 +39,39 @@ fail-closed guards; writable-script and writable-request omissions fail before
 Java and never activate a checkpoint. The authored executable/DLL then import
 and reopen with their original bytes and initialized global/pointer checks intact.
 No auto-analysis or PE execution occurred. Real input import is now qualified.
+
+
+## Verified result
+
+The full 120,181,760-byte main executable imports and saves successfully, then
+reopens read-only with the same 298,743 loader-created function records. These
+are Ghidra function entries, not analyzed bodies, recovered C++ functions or a
+complete semantic census. Auto-analysis remained disabled; the listing has zero
+decoded instructions at this import-only boundary.
+
+The fresh shared project contains all seventeen modules. The final data-only
+audit verifies the main input's frozen phase-zero hash/base/section identities,
+all retained original file bytes, eleven mapped memory blocks, every available
+imported-provider link, actual settings hash, function/bookmark listing counts,
+all exported artifact hashes and all fifty-eight files in the active saved tree.
+Both stages exit zero with complete matching script receipts and all 41 guards;
+the main import has its exact successful save receipt. No analysis/unclassified
+ERROR remains in the import ledger; the known offline CA fallback is retained.
+
+Main import measured 1,356.168 seconds wall (about 22 minutes 36 seconds),
+1,363.04 sampled process-tree CPU seconds and 820,563,968 bytes sampled peak RSS
+on Linux x86-64. This resolves the prior 900-second CPU import failure without
+truncating inputs, omitting exception tables or changing the PE loader. The
+reviewed expanded file bound provided headroom while prior guards remained intact.
+
+The active private generation is
+`work/private/main-import-012/native-state/generations/main-reopen/`, with project
+`projects/Recovery.gpr`. Its sibling `current.json`, `verified-import.json`, stage
+requests/core identities, service logs and artifact manifests identify exact
+inputs, settings and saved files. The earlier sealed phase-one project and its
+historical incomplete-main disposition remain unchanged as evidence.
+
+The requested import-and-stop boundary is satisfied. No main auto-analysis,
+comprehensive inventory, decompilation, executable recovery or game execution
+followed. Existing campaign holds, sibling checkouts and publication policy remain
+unchanged. The next work requires a separate user instruction.

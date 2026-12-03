@@ -105,6 +105,13 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
+DECOMP-012 successfully imports the complete main executable and verifies its
+saved database through read-only reopen. The fresh shared project contains all
+17 modules; the main has 298,743 loader-created function records. Auto-analysis
+was disabled, and work stopped at the requested verified-import boundary. See
+[the import report](reports/DECOMP-012.md).
+
+
 DECOMP-011 completes phase-one qualification with explicit incomplete-analysis
 dispositions. The final parent passes fourteen isolated tests and live fixture
 persistence, signatures, negative controls, timeout and interruption recovery.
