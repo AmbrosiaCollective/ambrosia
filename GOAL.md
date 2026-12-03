@@ -141,6 +141,12 @@ run preserves useful state and never reports complete recovery.
 
 ### 2. Produce the comprehensive code, data and type inventory
 
+Status: authorized in progress. The current bounded discussion milestone is
+main-module checkpointed auto-analysis plus a first seventeen-module structural
+code/data/prototype census. See [DECOMP-013](reports/DECOMP-013.md). Stop at that
+verified milestone; full phase-two acceptance remains the broader contract below.
+
+
 Use unwind metadata, direct call/tail targets, exports, relocations, callbacks,
 vtable candidates and indirect/jump-table analysis. Resolve chained/cold ranges
 and overlapping candidates where evidence supports it. Cross-check uncertain

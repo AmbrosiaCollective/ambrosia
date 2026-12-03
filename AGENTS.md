@@ -140,3 +140,13 @@ worktree and build/launch checkout belong to their existing workers.
   import/read-only reopen pass before real use. Earlier guards and sealed
   phase-one state stay unchanged. Use fresh state for changed source identity;
   the requested follow-up stops after verified main import and reopen.
+- DECOMP-013's fixed `run_census_isolated.py` reuses the byte-pinned reviewed
+  data-inventory bootstrap unchanged (14 guards, 512 MiB AS, 600/660 CPU, 8 MiB
+  files, 64 FDs, denied process/network execution). It mounts explicit hashed
+  PE inputs/function tables/metadata and parser source RO, with private output.
+  Four strict tests and authored full-census/hash/zero-fill/root checks pass;
+  writable metadata fails before module processing. Return artifacts are
+  hashed, 4 MiB sharded/8 MiB per file with a sampled 256 MiB output watchdog
+  and 660s wall. No target code executes; LLVM only decodes bounded root bytes.
+  Structural candidate intervals and prototype spellings are not semantic
+  function/type proof. Preserve earlier profiles and recorded failure evidence.
