@@ -9,7 +9,7 @@ game CPU execution, guest CPU state or a required console compatibility frontend
 The plan covers complete inventory and persistent analysis, source/data recovery,
 native startup, the actual interactive game menu, offline gameplay and platform
 validation. The requested phase-zero inventory/reference goal is complete.
-Phase one is active in [DECOMP-011](reports/DECOMP-011.md); the old autonomous
+Phase-one qualification is recorded in [DECOMP-011](reports/DECOMP-011.md); the old autonomous
 campaign remains parked.
 
 The earlier initialized-window/resource checkpoint remains the first integration
@@ -105,12 +105,12 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
-DECOMP-011 is qualifying the separate persistent whole-module Ghidra service.
-Authored PE64/C++ persistence, signatures, negative controls, timeout saving and
-interrupted-run recovery pass. The final parent passes fourteen isolated tests
-and a fresh live fixture cycle. Sixteen native DLLs have imported and reopened;
-final-controller analysis/resume checks are underway. Main-image import hit its
-900-second CPU limit and remains explicitly incomplete. Phase two has not started.
+DECOMP-011 completes phase-one qualification with explicit incomplete-analysis
+dispositions. The final parent passes fourteen isolated tests and live fixture
+persistence, signatures, negative controls, timeout and interruption recovery.
+Sixteen DLLs import, reopen and resume with 10,432 current function records;
+analysis remains partial. Main-image import hit its 900-second CPU limit and has
+no saved program. This is not recovered game source. Phase two has not started.
 
 DECOMP-010 completes phase zero: 110 existing inputs plus two workspace copies,
 17 native AMD64 modules, full physical-file hashes, normal/delay dependency and

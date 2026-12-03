@@ -1,7 +1,8 @@
 # Phase-one persistent whole-module analysis
 
-Status: fixture-qualified; native-module qualification is in progress.
-The active goal covers phase one only. The older
+Status: phase-one qualification complete with explicit incomplete-analysis
+dispositions. Sixteen DLL contexts are verified; main import remains CPU-incomplete.
+The authorized scope covers phase one only. The older
 snapshot-based campaign and its launch holds remain unchanged. Inputs and all
 Ghidra databases, exports, fingerprints and raw diagnostics remain private.
 

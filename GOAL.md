@@ -113,9 +113,13 @@ and gameplay. No unmeasured claim that a black window means one call before a fr
 
 ### 1. Qualify persistent whole-program analysis
 
-Status: active, authorized after phase-zero completion. See
-[the implementation report](reports/DECOMP-011.md) and
-[the persistent-analysis design](docs/persistent-analysis.md).
+Status: qualification gate complete under the explicit incomplete-analysis
+allowance below. Sixteen DLLs import, reopen and resume with verified retained
+context; main-image import is precisely recorded as CPU-incomplete. Auto-analysis
+remains partial and no complete recovery is claimed. See
+[the acceptance report](reports/DECOMP-011.md) and
+[the persistent-analysis design](docs/persistent-analysis.md). Phase two has not
+started; the active goal ends at this gate.
 
 Review and prepare a separate isolated Ghidra headless profile with persistent
 projects, read-only inputs, resumable analysis and bounded output. Preserve older
