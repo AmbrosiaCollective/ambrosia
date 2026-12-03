@@ -112,3 +112,21 @@ individual function/data annotations. This suggests a costly main-image import
 path given its large unwind table, but no sampled stack or per-entry timing is
 claimed. The current attempt retains default loader behavior and complete input
 mapping; it has not substituted a section snapshot or omitted the table.
+
+## Largest-module incomplete disposition
+
+The main executable does not finish import under this profile. The terminal
+service returns 152, consistent with SIGXCPU at its 900-second soft CPU
+limit (hard limit 960 seconds); sampled process-tree CPU is 900.37 seconds, wall 897.347 seconds
+and sampled peak RSS 819,372,032 bytes. The largest working file is 239,943,680
+bytes, below 256 MiB. Raising only the database-file bound would not address this
+measured CPU failure, so the 1 GiB variant is not selected for it.
+
+No completed script receipt or saved main program exists. Main reopen/analysis
+are therefore unavailable, not successful or silently skipped. Its failed
+working generation and all raw diagnostics remain private. The last verified
+sixteen-program checkpoint stays active and byte-identified; dependency reopen
+and analysis/resume qualification are proceeding. A longer qualified CPU import
+or a reviewed loader performance change remains necessary before full main-module
+inventory. Phase one's explicit incomplete-analysis allowance must remain visible
+in acceptance; no whole-game analysis or recovery is claimed.
