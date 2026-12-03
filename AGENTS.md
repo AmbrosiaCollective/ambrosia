@@ -129,3 +129,14 @@ worktree and build/launch checkout belong to their existing workers.
   omission, timeout, signature/data/function and stale-state controls before
   real-module use. Never overlap Java stages against the same pinned toolkit.
   No guest/game execution, networking, GPU access or old campaign is added.
+- DECOMP-012 adds the separate import-only `ghidra_whole_import_guard.py`, selected
+  by `--long-import`. Its 3,600/3,660 CPU seconds, 5,400-second maximum parent wall
+  and 1 GiB files address the measured incomplete 900-second/239.9 MB import.
+  All other reviewed whole-module restrictions remain unchanged, including
+  64 GiB AS, 8 GiB data/sampled RSS, 2 GiB Java heap, 64 tasks, 512 FDs, RO inputs,
+  fixed executable descriptors, hidden credentials/GPU, denied network and W+X.
+  Both parent and guard reject auto-analysis in this profile. Seventeen model
+  checks, all 41 guards, writable-script/request omissions and an authored
+  import/read-only reopen pass before real use. Earlier guards and sealed
+  phase-one state stay unchanged. Use fresh state for changed source identity;
+  the requested follow-up stops after verified main import and reopen.

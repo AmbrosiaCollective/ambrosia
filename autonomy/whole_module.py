@@ -19,6 +19,7 @@ from autonomy.setup import pins
 
 SOURCE_FILES = ('autonomy/whole_module.py', 'autonomy/ghidra_whole_guard.py',
                 'autonomy/ghidra_whole_large_db_guard.py',
+                'autonomy/ghidra_whole_import_guard.py',
                 'autonomy/records.py', 'autonomy/processes.py',
                 'autonomy/setup.py',
                 'tools/run_persistent_analysis.py', 'ghidra_whole_scripts/WholeModule.java')
@@ -127,8 +128,20 @@ def tree_resources(pid, cpu_samples, proc_root=Path('/proc')):
     return resident, len(seen)
 
 
-def run_process(command, attempt, state, wall, large_db=False, interrupt_probe=False):
-    require(1 <= wall <= 1200, 'invalid stage wall budget')
+def profile_bounds(large_db=False, long_import=False):
+    require(type(large_db) is bool and type(long_import) is bool, 'invalid resource profile')
+    require(not (large_db and long_import), 'resource profiles cannot be combined')
+    if long_import:
+        return {'name': 'long_import', 'guard': 'ghidra_whole_import_guard.py',
+                'maximum_wall': 5400, 'file_mib': 1024, 'cpu_soft': 3600, 'cpu_hard': 3660}
+    return {'name': 'large_db' if large_db else 'normal',
+            'guard': 'ghidra_whole_large_db_guard.py' if large_db else 'ghidra_whole_guard.py',
+            'maximum_wall': 1200, 'file_mib': 1024 if large_db else 256, 'cpu_soft': 900, 'cpu_hard': 960}
+
+
+def run_process(command, attempt, state, wall, large_db=False, interrupt_probe=False, long_import=False):
+    bounds = profile_bounds(large_db, long_import)
+    require(1 <= wall <= bounds['maximum_wall'], 'invalid stage wall budget')
     before_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     started = time.monotonic()
     reason = None
@@ -140,7 +153,7 @@ def run_process(command, attempt, state, wall, large_db=False, interrupt_probe=F
     with stdout.open('xb') as out, stderr.open('xb') as err:
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
             env={'PATH': '/usr/bin', 'LANG': 'C.UTF-8'}, close_fds=True, start_new_session=True,
-            preexec_fn=partial(child_limits, 512, (1024 if large_db else 256) * 1024**2))
+            preexec_fn=partial(child_limits, 512, bounds['file_mib'] * 1024**2))
         try:
             while process.poll() is None:
                 rss, processes = tree_resources(process.pid, cpu_samples)
@@ -179,7 +192,8 @@ def run_process(command, attempt, state, wall, large_db=False, interrupt_probe=F
                     - before_usage.ru_utime - before_usage.ru_stime, 3),
                'sampled_process_tree_cpu_seconds': round(sum(cpu_samples.values()) / os.sysconf('SC_CLK_TCK'), 3),
                'cpu_sampling_limit': 'Processes that start/exit between samples and final unsampled ticks may be missed.',
-               'database_file_mib': 1024 if large_db else 256,
+               'database_file_mib': bounds['file_mib'], 'resource_profile': bounds['name'],
+               'cpu_seconds_soft': bounds['cpu_soft'], 'cpu_seconds_hard': bounds['cpu_hard'],
                'command': command, 'stdout': stdout.name, 'stderr': stderr.name}
     atomic_json(attempt / 'service.run.json', receipt)
     return receipt
@@ -187,7 +201,8 @@ def run_process(command, attempt, state, wall, large_db=False, interrupt_probe=F
 
 @contextmanager
 def command(root, toolkit, records, module, request_path, generation, output, bridge,
-            mode, seconds, omission=None, large_db=False):
+            mode, seconds, omission=None, large_db=False, long_import=False):
+    bounds = profile_bounds(large_db, long_import)
     applications = sorted((toolkit / 'ghidra/app').glob('ghidra_*_PUBLIC'))
     runtimes = sorted((toolkit / '_runtime/java').glob('jdk-*'))
     require(len(applications) == len(runtimes) == 1, 'ambiguous installed Ghidra/JDK')
@@ -207,8 +222,7 @@ def command(root, toolkit, records, module, request_path, generation, output, br
             args += ['--ro-bind', str(Path(item['path']).resolve(strict=True)), '/input/modules/' + item['name']]
         args += ['--bind' if omission == 'request' else '--ro-bind', str(request_path), '/input/request.json',
                  '--ro-bind', str(applications[0]), '/ghidra', '--ro-bind', str(runtimes[0]), '/jdk',
-                 '--ro-bind', str(root / 'autonomy' / ('ghidra_whole_large_db_guard.py' if large_db
-                                                     else 'ghidra_whole_guard.py')), '/guard.py',
+                 '--ro-bind', str(root / 'autonomy' / bounds['guard']), '/guard.py',
                  '--ro-bind', str(bridge), '/wxbridge.so',
                  '--bind' if omission == 'script' else '--ro-bind', str(root / 'ghidra_whole_scripts'), '/scripts',
                  '--bind', str(generation), '/state', '--bind', str(output), '/output', '--clearenv']
@@ -237,9 +251,12 @@ def verify_saved_programs(log, selected, mode):
 
 def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, bridge_hash,
               toolchain_file, expectations=None, seconds=60, wall=1200, omission=None, large_db=False,
-              batch_start=0, batch_count=64, interrupt_probe=False):
+              batch_start=0, batch_count=64, interrupt_probe=False, long_import=False):
     require(mode in ('--self-check', 'import', 'analyze', 'inspect'), 'unknown whole-module stage')
-    require(type(large_db) is bool, 'invalid database resource profile')
+    bounds = profile_bounds(large_db, long_import)
+    require(not long_import or mode in ('--self-check', 'import', 'inspect'),
+            'long-import profile admits import and inspection only')
+    require(1 <= wall <= bounds['maximum_wall'], 'invalid stage wall budget')
     label = identifier(label)
     records = module_records(bundle)
     require(1 <= seconds <= 300, 'analysis slice exceeds bound')
@@ -318,8 +335,9 @@ def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, br
         require(request_path.stat().st_size <= 1024 * 1024, 'request exceeds bound')
         atomic_json(attempt / 'core.json', core)
         with command(root, toolkit, records, module, request_path, generation, output, bridge,
-                     mode, seconds, omission, large_db) as invocation:
-            receipt = run_process(invocation, attempt, state, wall, large_db=large_db, interrupt_probe=interrupt_probe)
+                     mode, seconds, omission, large_db, long_import) as invocation:
+            receipt = run_process(invocation, attempt, state, wall, large_db=large_db,
+                                  interrupt_probe=interrupt_probe, long_import=long_import)
         source_unchanged = all(sha256(root / name) == value for name, value in source_hashes.items())
         input_unchanged = all(sha256(Path(item['path'])) == item['sha256'] for item in records)
         require(source_unchanged and input_unchanged and sha256(bridge) == bridge_hash

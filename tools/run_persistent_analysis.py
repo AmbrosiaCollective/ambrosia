@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--wall-seconds', type=int, default=1200)
     parser.add_argument('--omission', choices=('script', 'request'))
     parser.add_argument('--large-db', action='store_true')
+    parser.add_argument('--long-import', action='store_true')
     parser.add_argument('--interrupt-probe', action='store_true')
     args = parser.parse_args()
     require(args.toolchain_receipt.is_file(), 'verified toolchain receipt required')
@@ -40,7 +41,7 @@ def main():
                        args.bridge, args.bridge_sha256, args.toolchain_receipt,
                        expectations=expectations, seconds=args.analysis_seconds,
                        wall=args.wall_seconds, omission=args.omission, large_db=args.large_db,
-                       batch_start=args.batch_start, batch_count=args.batch_count, interrupt_probe=args.interrupt_probe)
+                       batch_start=args.batch_start, batch_count=args.batch_count, interrupt_probe=args.interrupt_probe, long_import=args.long_import)
     print(json.dumps(result, sort_keys=True))
     return 0 if result['accepted'] else 1
 

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from autonomy.records import Refused
-from autonomy.whole_module import SOURCE_FILES, digest_object, module_records, persistent_tree, run_stage, select_records, tree_resources, verify_saved_programs
+from autonomy.whole_module import SOURCE_FILES, digest_object, module_records, persistent_tree, run_stage, select_records, tree_resources, verify_saved_programs, profile_bounds
 
 
 def bundle():
@@ -22,6 +22,29 @@ def bundle():
 
 
 class WholeModuleTests(unittest.TestCase):
+    def test_long_import_profile_changes_only_resource_selection(self):
+        normal = profile_bounds()
+        extended = profile_bounds(long_import=True)
+        self.assertEqual((normal['maximum_wall'], normal['file_mib'], normal['cpu_soft']), (1200, 256, 900))
+        self.assertEqual((extended['maximum_wall'], extended['file_mib'], extended['cpu_soft'], extended['cpu_hard']),
+                         (5400, 1024, 3600, 3660))
+        self.assertEqual(extended['guard'], 'ghidra_whole_import_guard.py')
+        with self.assertRaisesRegex(Refused, 'cannot be combined'):
+            profile_bounds(large_db=True, long_import=True)
+
+    def test_long_import_profile_refuses_autoanalysis_before_tool_access(self):
+        with self.assertRaisesRegex(Refused, 'import and inspection only'):
+            run_stage(Path('/missing'), Path('/missing'), bundle(), 'fixture.exe', Path('/missing'),
+                      'reject-analysis', 'analyze', Path('/missing'), 'a' * 64, Path('/missing'),
+                      long_import=True)
+
+    def test_profile_wall_ceilings_are_checked_before_tool_access(self):
+        for extended, wall in ((False, 1201), (True, 5401)):
+            with self.subTest(extended=extended), self.assertRaisesRegex(Refused, 'wall budget'):
+                run_stage(Path('/missing'), Path('/missing'), bundle(), 'fixture.exe', Path('/missing'),
+                          'reject-wall', 'import', Path('/missing'), 'a' * 64, Path('/missing'),
+                          wall=wall, long_import=extended)
+
     def test_watchdog_follows_children_created_by_nonleader_threads(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -65,7 +88,7 @@ class WholeModuleTests(unittest.TestCase):
             def fake_command(*args, **kwargs):
                 yield ['synthetic-service']
 
-            def fake_run(command, attempt, state, wall, large_db=False, interrupt_probe=False):
+            def fake_run(command, attempt, state, wall, large_db=False, interrupt_probe=False, long_import=False):
                 guards = {f'fixture_guard_{index}': True for index in range(41)}
                 (attempt / 'service.stdout.log').write_text(json.dumps({'ghidra_guards': guards}) + '\n')
                 (attempt / 'service.stderr.log').write_text('')
@@ -102,7 +125,7 @@ class WholeModuleTests(unittest.TestCase):
             def fake_command(*args, **kwargs):
                 yield ['synthetic-service']
 
-            def fake_run(command, attempt, state, wall, large_db=False, interrupt_probe=False):
+            def fake_run(command, attempt, state, wall, large_db=False, interrupt_probe=False, long_import=False):
                 guards = {f'fixture_guard_{index}': True for index in range(41)}
                 (attempt / 'service.stdout.log').write_text(json.dumps({'ghidra_guards': guards}) + '\n')
                 request = attempt / 'request.json'

@@ -145,3 +145,15 @@ Required Boolean receipt flags are checked, and the complete result is construct
 before current-state activation. Targeted regressions reproduce both an unrelated
 program's save masking a missing save and a missing timeout flag advancing state
 before a later error. Neither malformed case advances the final controller.
+
+## Main-import extension
+
+DECOMP-012 adds the separate `--long-import` profile for a measured 900-second
+CPU failure with an unfinished 239.9 MB cache. Its fixed guard admits only
+self-check/import/inspection, with 3,600/3,660 CPU seconds, at most 5,400 seconds
+parent wall and the existing 1 GiB file bound. It preserves the 2 GiB heap,
+64 GiB AS, 8 GiB data/sampled RSS, 64 tasks, 512 FDs and all privacy/network /
+execution/W+X restrictions. Source/input and export bounds stay unchanged.
+Earlier profiles are preserved. Record these resource selections per attempt;
+validate guard omissions and authored import/reopen before real use. A fresh
+project retains the original qualified project and sealed evidence unchanged.
