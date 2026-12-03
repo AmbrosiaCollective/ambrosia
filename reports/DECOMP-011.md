@@ -88,3 +88,27 @@ It is not silently discarded or treated as evidence of full analysis. Cooperativ
 timeout saving/resume also passes: a one-second pass saves nine functions with
 both program timeout flags set; a longer pass restores all ten, and read-only
 reopen verifies the retained database. The first real-module import is underway.
+
+## Real-module import measurement
+
+The first available native DLL imports and reopens successfully in the shared
+project. Import measures 47.473 seconds wall, 48.11 sampled process-tree CPU
+seconds and 331,300,864 bytes sampled peak RSS; its largest retained file is
+1,933,312 bytes. The normal 256 MiB file profile remains appropriate for the
+remaining dependency import attempt. The fixed higher database-file profile
+has not been selected for real inputs without a measured need. Remaining native
+modules and their analysis/resume dispositions are still pending.
+
+The remaining fifteen DLL imports succeed as one bounded transaction. Together
+with the representative DLL, sixteen programs retain 9,639 current loader-known
+functions. All fifteen complete original-file receipts, function-list row counts
+and exported artifact hashes independently verify. The batch measures 202.735
+seconds wall, 205.74 sampled process-tree CPU seconds and 289,755,136 bytes
+sampled peak RSS. The main executable import is now running against this saved
+checkpoint; whole-project reopen and analysis/resume qualification remain open.
+
+Pinned loader source review confirms that PE runtime-function entries receive
+individual function/data annotations. This suggests a costly main-image import
+path given its large unwind table, but no sampled stack or per-entry timing is
+claimed. The current attempt retains default loader behavior and complete input
+mapping; it has not substituted a section snapshot or omitted the table.
