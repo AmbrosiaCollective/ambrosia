@@ -1,5 +1,8 @@
 """Authored module metadata and read-only inventory controls; no target code."""
 import hashlib
+from contextlib import redirect_stdout
+import io
+import json
 from pathlib import Path
 import struct
 import sys
@@ -41,6 +44,21 @@ def metadata_fixture():
 
 
 class PhaseZeroTests(unittest.TestCase):
+    def test_nested_and_dotted_names_share_one_membership_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'data').mkdir()
+            (root / 'data/a.bin').write_bytes(b'one')
+            (root / 'data.rpf').write_bytes(b'two')
+            output = io.StringIO()
+            with redirect_stdout(output):
+                scan(root, {})
+            records = [json.loads(line) for line in output.getvalue().splitlines()]
+            self.assertEqual([value['record']['path'] for value in records if value['event'] == 'file'],
+                             ['data.rpf', 'data/a.bin'])
+            self.assertEqual(records[-1]['event'], 'complete')
+            self.assertEqual(records[-1]['files'], 2)
+
     def test_directoryless_data_pe_is_not_called_an_executable_module(self):
         data = synthetic_image()
         struct.pack_into('<I', data, 152 + 108, 0)
@@ -84,6 +102,20 @@ class PhaseZeroTests(unittest.TestCase):
         data = metadata_fixture()
         struct.pack_into('<H', data, 1336, 2)
         with self.assertRaisesRegex(InvalidImage, 'ordinal outside'):
+            exports(Image(data))
+
+    def test_export_can_name_zero_initialized_virtual_data(self):
+        data = metadata_fixture()
+        struct.pack_into('<I', data, 392 + 40 + 8, 1024)
+        struct.pack_into('<I', data, 1320, 0x2200)
+        value = exports(Image(data))[0]
+        self.assertEqual(value['rva'], 0x2200)
+        self.assertEqual(value['storage'], 'virtual_zero_fill')
+
+    def test_export_cannot_escape_the_virtual_image(self):
+        data = metadata_fixture()
+        struct.pack_into('<I', data, 1320, 0x3000)
+        with self.assertRaisesRegex(InvalidImage, 'outside mapped'):
             exports(Image(data))
 
     def test_relocation_types_count_padding_separately(self):
@@ -138,7 +170,6 @@ class PhaseZeroTests(unittest.TestCase):
             (root / 'alias').symlink_to(root / 'data')
             with self.assertRaisesRegex(ValueError, 'symlink'):
                 scan(root, {})
-
 
 if __name__ == '__main__':
     unittest.main()

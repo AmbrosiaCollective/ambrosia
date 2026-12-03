@@ -8,7 +8,8 @@ rebuildable engine source with direct native platform backends, without original
 game CPU execution, guest CPU state or a required console compatibility frontend.
 The plan covers complete inventory and persistent analysis, source/data recovery,
 native startup, the actual interactive game menu, offline gameplay and platform
-validation. Creating the plan does not start an analysis campaign.
+validation. The requested phase-zero inventory/reference goal is complete;
+phase one and the old autonomous campaign remain unstarted.
 
 The earlier initialized-window/resource checkpoint remains the first integration
 milestone. Existing native host backends may be reused directly. See
@@ -102,6 +103,14 @@ required before another campaign. Static analysis has its own synthetic checks
 and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
+
+DECOMP-010 completes phase zero: 110 existing inputs plus two workspace copies,
+17 native AMD64 modules, full physical-file hashes, normal/delay dependency and
+symbol dispositions, and a reverified historical startup reference. The reference
+owns a shown window and graphics resources but stops before a game frame; exact
+file-read attribution and input responsiveness remain unmeasured. See
+[the phase-zero acceptance report](reports/DECOMP-010.md). No game code ran during
+this phase, and this is not a complete function inventory or new source recovery.
 
 DECOMP-008 qualifies bounded multi-function startup analysis and validates two
 closed C++ initializer entries as one native record component. The real batch

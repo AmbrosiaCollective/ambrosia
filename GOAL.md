@@ -1,9 +1,9 @@
 # Full recovered-source native engine
 
-Goal ID: DECOMP-009. Planned on 2026-12-02. The user subsequently activated a
-goal limited to phase 0, tracked in [DECOMP-010](reports/DECOMP-010.md). Stop before
-phase 1 when that goal is satisfied. No timer or old autonomous campaign is
-armed; historical campaign holds remain in place. Later phases remain planned.
+Goal ID: DECOMP-009. Planned on 2026-12-02. The user activated a goal limited to
+phase 0, completed in [DECOMP-010](reports/DECOMP-010.md). Stop before phase 1;
+later phases remain planned. No timer or old autonomous campaign is armed, and
+historical campaign holds remain in place.
 
 ## Objective
 
@@ -85,6 +85,12 @@ Independent documentation/static work may continue without pretending a failed
 integration gate passed. Keep implementation changes in focused local commits.
 
 ### 0. Freeze inputs, reference and measurement rules
+
+Status: complete. The designated 110-file input tree and two workspace copies
+are inventoried, all 17 native modules have metadata/dependency dispositions,
+missing providers/symbols are listed, and the historical reference and its
+measurement limits are frozen. See [the acceptance report](reports/DECOMP-010.md).
+This is neither a complete function census nor newly executed game startup.
 
 Inventory all available intended EXE/DLL modules, relevant bytecode/scripts,
 data packages, legitimate symbols and library sources. Record hashes, sizes,
@@ -323,9 +329,9 @@ resource/storage totals, skipped coverage, remaining blockers and the next
 dependency set. Track source compiled only, original-oracle tests, native-only
 tests and actual integrated game behavior as different evidence categories.
 
-The next implementation task is **the inventory and persistent-analysis foundation
-(phases 0–1)**: a reviewed module/dependency manifest, qualified persistent import
-and resumable complete export on authored fixtures, followed by the available
-real modules. Do not resume the old small-function campaign as a substitute.
-No full-title import, tool installation, original-code run or background campaign
-is started by creating this plan.
+The next implementation task is **phase 1, persistent whole-program analysis**:
+use the completed phase-zero module/dependency manifest to qualify persistent
+import and resumable complete export on authored fixtures, then the available
+real modules. The current phase-zero goal stops before that work. Do not resume
+the old small-function campaign as a substitute. No full-title Ghidra import,
+tool installation, original-code run or background campaign starts automatically.

@@ -88,7 +88,15 @@ def exports(image):
         if rva <= target < rva + size:
             item['forwarder'] = string(image, target)
         else:
-            image.section_for(target, 1)
+            matches = [section for section in image.sections
+                       if section.rva <= target < section.rva + max(section.virtual_size, section.raw_size)]
+            if len(matches) != 1:
+                raise InvalidImage('export outside mapped image sections')
+            section = matches[0]
+            if target >= section.rva + section.raw_size:
+                if section.executable:
+                    raise InvalidImage('executable export has no file bytes')
+                item['storage'] = 'virtual_zero_fill'
         result.append(item)
     return result
 
@@ -229,20 +237,21 @@ def inventory_file(path, relative, annotations, progress):
     with os.fdopen(descriptor, 'rb') as stream:
         if identity(os.fstat(stream.fileno())) != identity(before):
             raise ValueError('input identity changed before read')
-        digest = hashlib.sha256()
         prefix = stream.read(4096)
-        digest.update(prefix)
+        hasher = hashlib.sha256()
+        hasher.update(prefix)
         observed = len(prefix)
         while chunk := stream.read(8 * 1024 * 1024):
-            digest.update(chunk)
+            hasher.update(chunk)
             observed += len(chunk)
             progress(relative, observed, before.st_size)
+        sha256 = hasher.hexdigest()
         if observed != before.st_size or identity(os.fstat(stream.fileno())) != identity(before):
             raise ValueError('input changed while hashing')
-        sha256 = digest.hexdigest()
         record = {'path': relative, 'bytes': observed, 'sha256': sha256,
                   'device': before.st_dev, 'inode': before.st_ino,
-                  'mtime_ns': before.st_mtime_ns, 'ctime_ns': before.st_ctime_ns}
+                  'mtime_ns': before.st_mtime_ns, 'ctime_ns': before.st_ctime_ns,
+                  'hash_basis': 'fresh_stream'}
         if prefix.startswith(b'MZ'):
             if observed > 256 * 1024 * 1024:
                 raise ValueError('PE exceeds reviewed parser bound')
@@ -293,7 +302,7 @@ def scan(root, annotations):
             paths.append(Path(directory_path) / name)
             if len(paths) > 100000:
                 raise ValueError('file-count bound exceeded')
-    paths.sort()
+    paths.sort(key=lambda path: path.relative_to(root).as_posix())
     total_bytes = sum(path.stat().st_size for path in paths)
     last_progress = time.monotonic()
 
@@ -310,7 +319,8 @@ def scan(root, annotations):
     print(json.dumps({'event': 'begin', 'files': len(paths), 'bytes': total_bytes,
                       'game_code_executed': False}), flush=True)
     for path in paths:
-        record = inventory_file(path, path.relative_to(root).as_posix(), annotations, progress)
+        relative = path.relative_to(root).as_posix()
+        record = inventory_file(path, relative, annotations, progress)
         print(json.dumps({'event': 'file', 'record': record}, sort_keys=True), flush=True)
         count += 1
         observed_bytes += record['bytes']
@@ -323,6 +333,7 @@ def scan(root, annotations):
         if identity((root / relative).lstat()) != expected:
             raise ValueError('previously inventoried input changed before completion')
     print(json.dumps({'event': 'complete', 'files': count, 'bytes': observed_bytes,
+                      'fresh_stream_bytes': observed_bytes,
                       'game_code_executed': False, 'all_observed_files_hashed': True}), flush=True)
 
 

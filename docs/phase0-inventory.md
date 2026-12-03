@@ -25,6 +25,21 @@ table annotations are fingerprint-keyed; absent annotations remain unresolved.
 DLL string candidates are not proof of runtime loading. An absent completion
 event or parser error is an incomplete inventory regardless of partial output.
 
+The parser distinguishes directoryless nonexecuting PE data catalogs from CPU
+modules and admits exported zero-fill data without inventing file-backed bytes.
+One relative-path string order governs both initial and final tree membership.
+Final acceptance recomputes every hash. An experimental stat-only hash cache
+failed a rapid same-size rewrite control and was removed; no cached hashes enter
+the completed inventory. Intermediate failures and the rejected experiment stay
+private as diagnostic evidence.
+
+`tools/phase0_reference.py` separately verifies the frozen snapshot against its
+manifest, compiler inputs/artifact and service hashes, then measures historical
+guest/host/window receipts. It rejects wrong stops, reordered milestones, failed
+isolation, timeouts and changed snapshot members. Its output distinguishes
+observed startup events from unknown file attribution, scheduling and pixels;
+it does not execute the reference or convert a shown window into menu evidence.
+
 Read target-derived output only from ignored evidence. Freeze the scanner,
 imports, launcher and bootstrap identities in the private phase-zero receipt.
 This profile does not qualify whole-program Ghidra analysis or start phase one.
