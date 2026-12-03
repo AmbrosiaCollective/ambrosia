@@ -106,3 +106,12 @@ worktree and build/launch checkout belong to their existing workers.
   Native/probe syntax checks, guarded builds and a synthetic model check must
   pass first. Scope is ordinary aligned record stores and repeated calls; no
   concurrency, MMIO, fault-order, semantic-name or full-startup proof is implied.
+- DECOMP-010 qualifies a separate data-only input inventory profile. Only the
+  fixed `/review/phase0_inventory.py scan` entry is admitted. Original strict
+  isolation, 512 MiB AS, 8 MiB file output and 64 FDs remain; CPU rises to
+  600/660 seconds and parent wall ceiling to 3,600 seconds for hashing the
+  measured 224 GB existing input tree without copying it. All fourteen guards
+  and the authored fixture pass; a writable-source omission fails before
+  inventory entry. Parser tests use the unchanged strict helper. No target code,
+  Ghidra campaign, host GPU/display capability or execution escalation is added.
+  Preserve original profiles, failed attempts and private target output.

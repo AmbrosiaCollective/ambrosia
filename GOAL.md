@@ -1,8 +1,9 @@
 # Full recovered-source native engine
 
-Goal ID: DECOMP-009. Planned on 2026-12-02. Execution has not started under this
-plan. This file defines the requested project goal; it does not arm a campaign,
-timer or background worker. Historical launch holds remain in place.
+Goal ID: DECOMP-009. Planned on 2026-12-02. The user subsequently activated a
+goal limited to phase 0, tracked in [DECOMP-010](reports/DECOMP-010.md). Stop before
+phase 1 when that goal is satisfied. No timer or old autonomous campaign is
+armed; historical campaign holds remain in place. Later phases remain planned.
 
 ## Objective
 
