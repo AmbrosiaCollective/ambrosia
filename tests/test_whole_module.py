@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from autonomy.records import Refused
-from autonomy.whole_module import SOURCE_FILES, digest_object, module_records, persistent_tree, run_stage, select_records, tree_resources
+from autonomy.whole_module import SOURCE_FILES, digest_object, module_records, persistent_tree, run_stage, select_records, tree_resources, verify_saved_programs
 
 
 def bundle():
@@ -80,6 +80,61 @@ class WholeModuleTests(unittest.TestCase):
             self.assertFalse(result['accepted'])
             self.assertEqual(result['reason'], 'no_complete_script_receipt')
             self.assertFalse((state / 'current.json').exists())
+
+    def test_saves_for_other_programs_cannot_mask_a_missing_requested_save(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in SOURCE_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('authored source identity fixture')
+            image = root / 'fixture.exe'
+            image.write_bytes(b'MZ')
+            bridge = root / 'bridge.so'
+            bridge.write_bytes(b'authored adapter fixture')
+            receipt = root / 'toolchain.json'
+            receipt.write_text(json.dumps({'authored_toolchain': True}))
+            value = bundle()
+            value['modules'][0].update(path=str(image), bytes=2,
+                sha256=hashlib.sha256(image.read_bytes()).hexdigest())
+
+            @contextmanager
+            def fake_command(*args, **kwargs):
+                yield ['synthetic-service']
+
+            def fake_run(command, attempt, state, wall, large_db=False, interrupt_probe=False):
+                guards = {f'fixture_guard_{index}': True for index in range(41)}
+                (attempt / 'service.stdout.log').write_text(json.dumps({'ghidra_guards': guards}) + '\n')
+                request = attempt / 'request.json'
+                report = {'inspection_complete': True, 'request_sha256': hashlib.sha256(request.read_bytes()).hexdigest(),
+                          'input_sha256': value['modules'][0]['sha256'], 'no_wx_maps': True,
+                          'target_code_executed': False, 'function_count': 0, 'analysis_timed_out': False,
+                          'analysis_settings_sha256': 'c' * 64, 'coverage': {}, 'bookmark_counts': {}}
+                (attempt / 'exports/report.json').write_text(json.dumps(report))
+                (attempt / 'exports/ghidra.log').write_text(
+                    'REPORT: Save succeeded for: /other.dll (Recovery:/other.dll)\n')
+                (state / 'generations' / attempt.name / 'projects/Recovery.gpr').touch()
+                return {'returncode': 0, 'stop_reason': None}
+
+            state = root / 'work/private/state'
+            with patch('autonomy.whole_module.pins', return_value={'authored_toolchain': True}), \
+                 patch('autonomy.whole_module.command', fake_command), \
+                 patch('autonomy.whole_module.run_process', fake_run), \
+                 self.assertRaisesRegex(Refused, 'requested program'):
+                run_stage(root, root, value, 'fixture.exe', state, 'missing-save', 'import',
+                    bridge, hashlib.sha256(bridge.read_bytes()).hexdigest(), receipt)
+            self.assertFalse((state / 'current.json').exists())
+
+    def test_processed_save_receipts_match_exact_program_paths(self):
+        selected = [{'name': 'fixture.exe'}, {'name': 'support.dll'}]
+        good = ('REPORT: Save succeeded for processed file: /fixture.exe\n'
+                'REPORT: Save succeeded for processed file: /support.dll\n')
+        verify_saved_programs(good, selected, 'analyze')
+        for log in (good.replace('/fixture.exe', '/fixture.exe.backup'),
+                    good.replace('/fixture.exe', '/support.dll'),
+                    good + 'REPORT: Error trying to save changes to file: /fixture.exe\n'):
+            with self.subTest(log=log), self.assertRaisesRegex(Refused, 'requested program'):
+                verify_saved_programs(log, selected, 'analyze')
 
     def test_batch_import_skips_existing_and_analysis_slice_is_explicit(self):
         records = [{'name': name} for name in ('first.dll', 'second.dll', 'third.exe')]

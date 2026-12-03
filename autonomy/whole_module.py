@@ -220,6 +220,21 @@ def command(root, toolkit, records, module, request_path, generation, output, br
         yield args
 
 
+def verify_saved_programs(log, selected, mode):
+    require(mode in ('import', 'analyze'), 'save verification requires a mutable stage')
+    prefix = ('REPORT: Save succeeded for:' if mode == 'import'
+              else 'REPORT: Save succeeded for processed file:')
+    saved = set()
+    for line in log.splitlines():
+        if prefix in line:
+            saved.add(line.split(prefix, 1)[1].strip().split(' ', 1)[0])
+    requested = {'/' + item['name'] for item in selected}
+    missing = requested - saved
+    require(not missing, 'requested program save receipt missing: ' + ', '.join(sorted(missing)))
+    require('REPORT: Save failed' not in log and 'REPORT: Error trying to save changes' not in log,
+            'requested program checkpoint contains a save failure')
+
+
 def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, bridge_hash,
               toolchain_file, expectations=None, seconds=60, wall=1200, omission=None, large_db=False,
               batch_start=0, batch_count=64, interrupt_probe=False):
@@ -336,12 +351,8 @@ def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, br
             reports[item['name']] = report
         require((generation / 'projects/Recovery.gpr').is_file(), 'persistent project missing')
         log = (output / 'ghidra.log').read_text(errors='replace')
-        if mode == 'import':
-            require(log.count('REPORT: Save succeeded for:') >= len(selected) and 'REPORT: Save failed for:' not in log,
-                    'import did not save its program')
-        if mode == 'analyze':
-            require(log.count('REPORT: Save succeeded for processed file:') >= len(selected)
-                    and 'REPORT: Save failed' not in log, 'analysis did not save every processed program')
+        if mode in ('import', 'analyze'):
+            verify_saved_programs(log, selected, mode)
         files = {}
         for path in output.rglob('*'):
             require(not path.is_symlink(), 'unexpected export alias')

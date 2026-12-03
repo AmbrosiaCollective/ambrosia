@@ -130,3 +130,23 @@ and analysis/resume qualification are proceeding. A longer qualified CPU import
 or a reviewed loader performance change remains necessary before full main-module
 inventory. Phase one's explicit incomplete-analysis allowance must remain visible
 in acceptance; no whole-game analysis or recovery is claimed.
+
+## Requested-program save verification
+
+Review found that aggregate save-message counts could be satisfied by saves of
+unselected programs. A focused synthetic test reproduces acceptance of a requested
+import whose only save receipt names another program. The corrected parent
+requires every exact requested program path and rejects explicit save errors;
+thirteen strict-sandbox controller tests pass, including same-prefix and duplicate
+save controls. The initial stand-in omitted a required timeout field; that failed
+probe is retained, then the complete stand-in reproduces the actual baseline bug.
+
+The completed first real analysis batch independently contains a save receipt
+for each requested program; no observed checkpoint was accepted without one.
+It saves partial analysis with timeout flags. The next stage was deliberately
+held by a labelled reservation before launching Java, preserving this checkpoint
+while changing the fingerprinted verifier. Fresh fixture and real project state
+will qualify the corrected parent; older projects are not silently reused.
+The Ghidra script, guards, toolkit and guest command are unchanged. The recorded
+main-import CPU failure occurred before the changed post-success verifier and
+remains an exact historical incomplete disposition, not a claim of a new run.
