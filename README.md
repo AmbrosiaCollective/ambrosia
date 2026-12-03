@@ -105,10 +105,12 @@ and uses the original strict read-only isolation profile.
 
 ## Latest local milestone
 
-DECOMP-011 is building a separate persistent whole-module Ghidra service.
-Authored PE64/C++ fixture compilation and independent metadata/flow checks pass;
-the isolated service's 41 controls and writable-input omissions pass. Persistent
-import/reopen/resume qualification is underway, before any real-module use.
+DECOMP-011 is qualifying the separate persistent whole-module Ghidra service.
+Authored PE64/C++ persistence, signatures, negative controls, timeout saving and
+interrupted-run recovery pass. The final parent passes fourteen isolated tests
+and a fresh live fixture cycle. Sixteen native DLLs have imported and reopened;
+final-controller analysis/resume checks are underway. Main-image import hit its
+900-second CPU limit and remains explicitly incomplete. Phase two has not started.
 
 DECOMP-010 completes phase zero: 110 existing inputs plus two workspace copies,
 17 native AMD64 modules, full physical-file hashes, normal/delay dependency and

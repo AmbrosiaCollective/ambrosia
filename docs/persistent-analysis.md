@@ -1,6 +1,7 @@
 # Phase-one persistent whole-module analysis
 
-Status: under construction. The active goal covers phase one only. The older
+Status: fixture-qualified; native-module qualification is in progress.
+The active goal covers phase one only. The older
 snapshot-based campaign and its launch holds remain unchanged. Inputs and all
 Ghidra databases, exports, fingerprints and raw diagnostics remain private.
 
@@ -135,3 +136,11 @@ monitor; any work left there remains bounded by the separate process CPU and
 parent wall controls. Preserve timeout flags even if later processing finishes.
 A timed-out pass cannot receive a completed-analysis disposition. Reopening and
 requeueing analysis use saved program state, not a serialized scheduler queue.
+
+
+The parent matches successful save receipts to each exact requested program path;
+aggregate counts are insufficient when unselected project programs also save.
+Required Boolean receipt flags are checked, and the complete result is constructed
+before current-state activation. Targeted regressions reproduce both an unrelated
+program's save masking a missing save and a missing timeout flag advancing state
+before a later error. Neither malformed case advances the final controller.

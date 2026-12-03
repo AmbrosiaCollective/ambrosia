@@ -161,3 +161,14 @@ always supplied complete flags; no observed game-input receipt was malformed.
 The completed prior fixture workflow remains preserved. A fresh positive live
 cycle qualifies the final parent; the unchanged Java-side omission/signature /
 interruption paths retain their measured receipts and exact source identities.
+
+
+Final parent commit `647f3cf` passes a fresh live fixture import, whole-module
+analysis, typed analysis and read-only reopen. Its one-second timeout checkpoint
+again retains nine functions; longer analysis restores ten and reopens correctly.
+Actual changed-cache and old-controller controls reject before Java. The exact
+fourteen-test isolated candidate matches the committed parent and test source.
+Fresh real dependency import/reopen and two bounded analysis passes per program
+are proceeding under this identity. The historical main-failure launch/resource
+functions and pre-exit code path are AST-identical to the final parent; only
+post-exit receipt/save verification and activation ordering changed.
