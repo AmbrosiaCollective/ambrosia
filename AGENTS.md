@@ -177,3 +177,16 @@ worktree and build/launch checkout belong to their existing workers.
   remain unchanged. The user requested a milestone review stop, so stop here;
   do not equate these candidates with semantically recovered/rebuildable source
   or completed phase two. A later explicit continuation can resume this track.
+
+- DECOMP-015 qualifies the data-only `snapshot_focus_origin.py` handoff. It checks
+  accepted receipt/core/source/tool/adapter lineage and every origin file, copies
+  the exact program project into a fresh private context, and starts empty tooling
+  settings/cache. It preserves program data/types and accumulates an explicit
+  focused-body ledger; it does not claim complete analysis or edit an old receipt.
+  Two strict model tests, changed-source/database controls and the three-body
+  authored focus/save/read-only reopen pass before real use. The focused Java
+  service, all41 guards and every isolation/resource profile stay unchanged.
+  `startup_storage.py` is static input analysis under the original strict helper;
+  three authored storage/dispatch/table checks pass. Zero-fill, raw backing,
+  consumer access widths and public ABI fields remain separate evidence. Never
+  promote those observations to writer, lifetime, signature or runtime proof.
