@@ -1,5 +1,10 @@
 # Portable startup recovery
 
+This document describes the first integration milestone within the broader
+[full recovered-source native engine goal](../GOAL.md). The goal file expands
+the project through the actual game menu, offline gameplay and tested native
+platforms; this historical startup design and its evidence keep their scope.
+
 The deliverable is buildable recovered engine source with direct native host
 backends. The current milestone is Linux x86-64 startup through the pinned
 reference's initialized visible window and resource state, before a rendered

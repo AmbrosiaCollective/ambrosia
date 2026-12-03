@@ -3,10 +3,16 @@
 A separate local track for recovering bounded CPU behavior and validating it
 against the original code. The native-menu worker continues in its own checkout.
 
-The active goal is portable recovered-source startup through the pinned native
-runtime's initialized window/resource state, without original game CPU code or
-a console compatibility frontend. Existing native host backends may be reused
-directly. See [the architecture](docs/native-recovery.md) and
+The full project goal is [a recovered-source native engine](GOAL.md): editable,
+rebuildable engine source with direct native platform backends, without original
+game CPU execution, guest CPU state or a required console compatibility frontend.
+The plan covers complete inventory and persistent analysis, source/data recovery,
+native startup, the actual interactive game menu, offline gameplay and platform
+validation. Creating the plan does not start an analysis campaign.
+
+The earlier initialized-window/resource checkpoint remains the first integration
+milestone. Existing native host backends may be reused directly. See
+[the startup architecture](docs/native-recovery.md) and
 [the dependency pass](reports/DECOMP-004.md). Linux x86-64 and AMD64 PE are the
 currently tested host/input pair, not universal coverage.
 
