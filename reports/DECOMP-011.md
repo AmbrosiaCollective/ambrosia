@@ -150,3 +150,14 @@ will qualify the corrected parent; older projects are not silently reused.
 The Ghidra script, guards, toolkit and guest command are unchanged. The recorded
 main-import CPU failure occurred before the changed post-success verifier and
 remains an exact historical incomplete disposition, not a claim of a new run.
+
+
+A malformed-receipt control also reproduced checkpoint activation before a later
+missing timeout-field error. The final parent validates required Boolean flags
+and constructs the complete result before activating current state. Fourteen
+strict-sandbox tests pass against the exact candidate; the baseline missing-flag
+case fails by observing an incorrectly advanced checkpoint. Live Java fixtures
+always supplied complete flags; no observed game-input receipt was malformed.
+The completed prior fixture workflow remains preserved. A fresh positive live
+cycle qualifies the final parent; the unchanged Java-side omission/signature /
+interruption paths retain their measured receipts and exact source identities.

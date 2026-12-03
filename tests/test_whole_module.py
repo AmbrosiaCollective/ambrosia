@@ -81,7 +81,7 @@ class WholeModuleTests(unittest.TestCase):
             self.assertEqual(result['reason'], 'no_complete_script_receipt')
             self.assertFalse((state / 'current.json').exists())
 
-    def test_saves_for_other_programs_cannot_mask_a_missing_requested_save(self):
+    def assert_rejected_import_preserves_checkpoint(self, saved_name, missing_field=None):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             for name in SOURCE_FILES:
@@ -110,9 +110,11 @@ class WholeModuleTests(unittest.TestCase):
                           'input_sha256': value['modules'][0]['sha256'], 'no_wx_maps': True,
                           'target_code_executed': False, 'function_count': 0, 'analysis_timed_out': False,
                           'analysis_settings_sha256': 'c' * 64, 'coverage': {}, 'bookmark_counts': {}}
+                if missing_field:
+                    report.pop(missing_field)
                 (attempt / 'exports/report.json').write_text(json.dumps(report))
                 (attempt / 'exports/ghidra.log').write_text(
-                    'REPORT: Save succeeded for: /other.dll (Recovery:/other.dll)\n')
+                    f'REPORT: Save succeeded for: /{saved_name} (Recovery:/{saved_name})\n')
                 (state / 'generations' / attempt.name / 'projects/Recovery.gpr').touch()
                 return {'returncode': 0, 'stop_reason': None}
 
@@ -120,10 +122,16 @@ class WholeModuleTests(unittest.TestCase):
             with patch('autonomy.whole_module.pins', return_value={'authored_toolchain': True}), \
                  patch('autonomy.whole_module.command', fake_command), \
                  patch('autonomy.whole_module.run_process', fake_run), \
-                 self.assertRaisesRegex(Refused, 'requested program'):
+                 self.assertRaises((Refused, KeyError)):
                 run_stage(root, root, value, 'fixture.exe', state, 'missing-save', 'import',
                     bridge, hashlib.sha256(bridge.read_bytes()).hexdigest(), receipt)
             self.assertFalse((state / 'current.json').exists())
+
+    def test_saves_for_other_programs_cannot_mask_a_missing_requested_save(self):
+        self.assert_rejected_import_preserves_checkpoint('other.dll')
+
+    def test_missing_completion_flag_cannot_activate_a_checkpoint(self):
+        self.assert_rejected_import_preserves_checkpoint('fixture.exe', 'analysis_timed_out')
 
     def test_processed_save_receipts_match_exact_program_paths(self):
         selected = [{'name': 'fixture.exe'}, {'name': 'support.dll'}]

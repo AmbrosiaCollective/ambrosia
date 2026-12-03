@@ -345,6 +345,9 @@ def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, br
         reports = {}
         for item in selected:
             report = read_json(report_paths[item['name']], 8 * 1024**2)
+            flags = ('inspection_complete', 'no_wx_maps', 'target_code_executed', 'analysis_timed_out')
+            require(all(type(report.get(key)) is bool for key in flags),
+                    'script receipt flags missing or invalid')
             require(report['inspection_complete'] and report['request_sha256'] == sha256(request_path)
                     and report['input_sha256'] == item['sha256'] and report['no_wx_maps']
                     and not report['target_code_executed'], 'script receipt does not match stage')
@@ -394,11 +397,11 @@ def run_stage(root, toolkit, bundle, module_name, state, label, mode, bridge, br
                      'saved_tree': saved, 'modules': new_modules}
         atomic_json(attempt / 'artifact-hashes.json', files)
         atomic_json(attempt / 'saved-generation.json', activated)
-        atomic_json(state / 'current.json', activated)
         result = {'accepted': True, 'attempt': label, 'guard_count': len(guards[0]),
                   'function_count': sum(report['function_count'] for report in reports.values()),
                   'processed_modules': len(reports), 'analysis_requested': mode == 'analyze',
                   'analysis_timed_out': any(report['analysis_timed_out'] for report in reports.values()),
                   'module_count': len(new_modules), 'recovery_complete': False}
+        atomic_json(state / 'current.json', activated)
         atomic_json(attempt / 'result.json', result)
         return result
