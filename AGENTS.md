@@ -157,3 +157,16 @@ worktree and build/launch checkout belong to their existing workers.
   partial analysis saves/reopens with a retained timeout flag; listing instructions
   are not recovered function bodies. The user requested stopping at this milestone.
   Do not interpret it as full phase-two completion or auto-launch further work.
+- DECOMP-014 adds the separate fixed focused full-program service. It retains
+  all 41 large-DB guards, fixed executable descriptors, privacy/network/W+X
+  restrictions and 900/960CPU, 1200wall, 1GiBfile, 2GiBheap, 64GiBAS, 8GiBdata /
+  sampledRSS, 64tasks and512FD bounds. Only pinned focused script/single-program
+  modes differ. It copies a fully hash-verified origin generation; never edits
+  that origin. Explicit plans are independently decoded in the original strict
+  sandbox (32 bodies, 8192 instructions, 4KiB/body, 64KiB total original bytes).
+  General auto-analysis stays off. Body agreement must include exact instruction
+  lengths and explicit closed fallthrough/jump checks, not address sets alone.
+  Six strict plan tests, all41guards, script/request omissions, genuine authored
+  body save/reopen and byte/omitted-return controls pass. A baseline truncated-
+  return acceptance bug is preserved; the correction rejects it without activation.
+  Original profiles, old campaign holds and sibling workers remain unchanged.
